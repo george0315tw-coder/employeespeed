@@ -108,15 +108,18 @@ foreach ($file in $files) {
   }) | Out-Null
 }
 
-$treeBody = @{ tree = $treeItems.ToArray() }
 if ($baseTreeSha) {
-  $treeBody.base_tree = $baseTreeSha
   $treeItems.Add([pscustomobject]@{
     path = ".codex-init"
     mode = "100644"
     type = "blob"
     sha = $null
   }) | Out-Null
+}
+
+$treeBody = @{ tree = $treeItems.ToArray() }
+if ($baseTreeSha) {
+  $treeBody.base_tree = $baseTreeSha
 }
 
 Write-Host "建立 tree..."
