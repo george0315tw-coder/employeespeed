@@ -1,0 +1,12 @@
+{
+  "name": "production-alert-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Textile production alert and trend dashboard prototype.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

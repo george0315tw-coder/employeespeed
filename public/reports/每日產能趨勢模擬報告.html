@@ -1,0 +1,563 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>每日產能趨勢模擬報告</title>
+<style>
+:root{--red:#b42318;--red-bg:#fff1f0;--amber:#9a5b00;--amber-bg:#fff7e6;--green:#1f7a4d;--green-bg:#effaf3;--ink:#1f2933;--muted:#65758b;--line:#d9dee7;--page:#f4f6f8;--blue:#2457a6}
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei",Arial,sans-serif;margin:0;color:var(--ink);background:var(--page);line-height:1.45}
+.page{max-width:1280px;margin:0 auto;padding:24px}
+.hero{background:#1f2933;color:white;padding:26px 28px;border-radius:8px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:32px}
+.meta{color:#d7dee8;font-size:16px}
+.link-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.link-row a{color:white;background:#334155;border:1px solid #64748b;border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:800}
+.notice{background:#eef6ff;border:1px solid #bdd7ff;border-left:8px solid var(--blue);border-radius:8px;padding:14px;margin:16px 0;font-size:16px}
+.trend-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.summary-card{background:white;border:1px solid var(--line);border-radius:8px;padding:12px;border-left:6px solid #94a3b8}
+.summary-card.danger{border-left-color:var(--red);background:var(--red-bg)}
+.summary-card.watch{border-left-color:var(--amber);background:var(--amber-bg)}
+.summary-card.normal{border-left-color:var(--green)}
+.summary-card span,.summary-card em{display:block;color:var(--muted);font-style:normal}
+.summary-card strong{display:block;font-size:26px;margin-top:3px}
+.chart-card{background:white;border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+.chart-head h2{font-size:22px;margin:0 0 2px}
+.chart-head p{margin:0;color:var(--muted)}
+.legend{font-size:14px;color:#334155;white-space:nowrap}
+.actual-dot,.target-dot{display:inline-block;width:12px;height:12px;border-radius:999px;margin:0 5px 0 12px;vertical-align:-1px}
+.actual-dot{background:var(--blue)}
+.target-dot{background:#94a3b8}
+.chart-svg{display:block;width:100%;height:auto}
+.grid-line{stroke:#e5e7eb;stroke-width:1}
+.axis-label{font-size:13px;fill:#64748b}
+.actual-line{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.target-line{fill:none;stroke:#94a3b8;stroke-width:3;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round}
+.daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}
+.daily-card{background:white;border:1px solid var(--line);border-radius:8px;padding:10px}
+.daily-card.danger{border-left:7px solid var(--red);background:var(--red-bg)}
+.daily-card.watch{border-left:7px solid var(--amber);background:var(--amber-bg)}
+.daily-card.normal{border-left:7px solid var(--green)}
+.daily-card span,.daily-card em,.daily-card small{display:block;color:var(--muted);font-style:normal}
+.daily-card strong{display:block;font-size:22px}
+.daily-rate{font-size:13px;color:#475569;margin-top:4px}
+.daily-alerts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.alert-pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:4px 9px;font-size:13px;font-weight:800}
+.alert-pill.danger{background:var(--red);color:white}
+.alert-pill.watch{background:var(--amber);color:white}
+.alert-pill.muted{background:#eef2f6;color:#64748b;border:1px solid #cbd5e1}
+.section-title{font-size:24px;margin:24px 0 8px}
+.section-note{color:var(--muted);margin-bottom:10px}
+.table-wrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1120px;font-size:14px}
+th,td{border-bottom:1px solid #edf0f4;border-right:1px solid #edf0f4;padding:9px;text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#334155;font-weight:800;white-space:nowrap}
+tr.danger{background:linear-gradient(90deg,var(--red-bg),#fff)}
+tr.watch{background:linear-gradient(90deg,var(--green-bg),#fff)}
+.table-legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.legend-pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;border:1px solid #cbd5e1}
+.legend-pill.danger{background:var(--red-bg);color:var(--red);border-color:#f1a5a0}
+.legend-pill.watch{background:var(--green-bg);color:var(--green);border-color:#9fd3b5}
+td strong{display:block}
+td span{display:block;color:var(--muted);font-size:13px}
+.tooltip-cell{position:relative;cursor:help;font-weight:800;text-decoration:underline dotted #64748b;text-underline-offset:3px}
+.tooltip-cell:hover::after{content:attr(data-tooltip);position:absolute;left:0;top:calc(100% + 8px);min-width:310px;max-width:380px;background:#1f2933;color:white;border-radius:8px;padding:10px 12px;box-shadow:0 12px 28px rgba(15,23,42,.22);white-space:pre-line;z-index:30;font-size:13px;line-height:1.45;font-weight:400;text-decoration:none}
+.tooltip-cell:hover::before{content:"";position:absolute;left:18px;top:100%;border:8px solid transparent;border-bottom-color:#1f2933;z-index:31}
+.sparkline{display:flex;align-items:end;gap:3px;height:44px;min-width:80px}
+.spark-bar{display:inline-block;width:9px;border-radius:999px 999px 0 0;background:#94a3b8}
+.spark-bar.danger{background:var(--red)}
+.spark-bar.watch{background:var(--amber)}
+.spark-bar.normal{background:var(--green)}
+@media(max-width:760px){.page{padding:12px}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="hero">
+    <h1>每日產能趨勢模擬報告</h1>
+    <div class="meta">產出時間：2026-06-09 15:59:15。模擬區間到 2026-05-22 為止，示範每天上傳後可以累積出的長期觀察畫面。</div>
+    <div class="link-row">
+      <a href="產能警示報告.html">回到產線 / 製程報告</a>
+      <a href="生產人員產能報告.html">打開員工產能報告</a>
+    </div>
+  </section>
+
+  <div class="notice">這是一份模擬報告：目前先用現有資料產生 7 天波動，重點是確認主管需要的「移動數據觀察」版型。正式版會改為讀取每天實際匯入後累積的歷史資料。</div>
+
+  <h2 class="section-title">7 日整體總覽</h2>
+  <section class="trend-summary">
+    <article class='summary-card'><span>7 日實際總產量</span><strong>2,697,406</strong><em>累計實際產出</em></article>
+<article class='summary-card'><span>7 日預估總產量</span><strong>2,821,364</strong><em>累計預估目標</em></article>
+<article class='summary-card normal'><span>7 日平均達成率</span><strong>95.6%</strong><em>實際 / 預估</em></article>
+<article class='summary-card normal'><span>低於 80% 天數</span><strong>0 天</strong><em>整體日達成率</em></article>
+<article class='summary-card danger'><span>累計問題總數</span><strong>47</strong><em>注意 6｜觀察 41</em></article>
+<article class='summary-card normal'><span>今日達成率</span><strong>109.3%</strong><em>2026-05-22</em></article>
+  </section>
+
+  <div class="chart-card">
+  <div class="chart-head">
+    <div>
+      <h2>7 日總產量趨勢</h2>
+      <p>主管先看藍線有沒有持續低於灰線，判斷是單日突發還是連續落後。</p>
+    </div>
+    <div class="legend"><span class="actual-dot"></span>實際產量 <span class="target-dot"></span>預估產量</div>
+  </div>
+  <svg class="chart-svg" viewBox="0 0 980 300" role="img" aria-label="7 日實際產量與預估產量折線圖">
+    <rect x="0" y="0" width="980" height="300" fill="white"></rect>
+    <line x1='66' y1='24' x2='954' y2='24' class='grid-line' />
+<text x='56' y='28' text-anchor='end' class='axis-label'>475,965</text>
+<line x1='66' y1='78.5' x2='954' y2='78.5' class='grid-line' />
+<text x='56' y='82.5' text-anchor='end' class='axis-label'>356,974</text>
+<line x1='66' y1='133' x2='954' y2='133' class='grid-line' />
+<text x='56' y='137' text-anchor='end' class='axis-label'>237,983</text>
+<line x1='66' y1='187.5' x2='954' y2='187.5' class='grid-line' />
+<text x='56' y='191.5' text-anchor='end' class='axis-label'>118,991</text>
+<line x1='66' y1='242' x2='954' y2='242' class='grid-line' />
+<text x='56' y='246' text-anchor='end' class='axis-label'>0</text>
+    <polyline points="66,57.4 214,57.4 362,57.4 510,57.4 658,57.4 806,57.4 954,57.4" class="target-line" />
+    <polyline points="66,75.7 214,68 362,79 510,60.1 658,78 806,57.5 954,40.1" class="actual-line" />
+    <text x='66' y='278' text-anchor='middle' class='axis-label'>05-16</text>
+<text x='214' y='278' text-anchor='middle' class='axis-label'>05-17</text>
+<text x='362' y='278' text-anchor='middle' class='axis-label'>05-18</text>
+<text x='510' y='278' text-anchor='middle' class='axis-label'>05-19</text>
+<text x='658' y='278' text-anchor='middle' class='axis-label'>05-20</text>
+<text x='806' y='278' text-anchor='middle' class='axis-label'>05-21</text>
+<text x='954' y='278' text-anchor='middle' class='axis-label'>05-22</text>
+  </svg>
+</div>
+
+  <h2 class="section-title">每日摘要</h2>
+  <div class="section-note">這裡只保留每天總產量、達成率與問題數，詳細最低項目移到下方趨勢追蹤表判斷。</div>
+  <div class="daily-grid">
+    <article id='day-2026-05-16' class='daily-card normal'><span>2026-05-16</span><strong>363,028</strong><em>實際產量</em><div class='daily-rate'>達成率 90.1%</div><div class='daily-alerts'><span class='alert-pill danger'>注意 2</span><span class='alert-pill watch'>觀察 5</span></div></article>
+<article id='day-2026-05-17' class='daily-card normal'><span>2026-05-17</span><strong>379,790</strong><em>實際產量</em><div class='daily-rate'>達成率 94.2%</div><div class='daily-alerts'><span class='alert-pill muted'>注意 0</span><span class='alert-pill watch'>觀察 7</span></div></article>
+<article id='day-2026-05-18' class='daily-card normal'><span>2026-05-18</span><strong>355,894</strong><em>實際產量</em><div class='daily-rate'>達成率 88.3%</div><div class='daily-alerts'><span class='alert-pill danger'>注意 1</span><span class='alert-pill watch'>觀察 4</span></div></article>
+<article id='day-2026-05-19' class='daily-card normal'><span>2026-05-19</span><strong>397,209</strong><em>實際產量</em><div class='daily-rate'>達成率 98.6%</div><div class='daily-alerts'><span class='alert-pill muted'>注意 0</span><span class='alert-pill watch'>觀察 5</span></div></article>
+<article id='day-2026-05-20' class='daily-card normal'><span>2026-05-20</span><strong>358,040</strong><em>實際產量</em><div class='daily-rate'>達成率 88.8%</div><div class='daily-alerts'><span class='alert-pill danger'>注意 1</span><span class='alert-pill watch'>觀察 8</span></div></article>
+<article id='day-2026-05-21' class='daily-card normal'><span>2026-05-21</span><strong>402,737</strong><em>實際產量</em><div class='daily-rate'>達成率 99.9%</div><div class='daily-alerts'><span class='alert-pill muted'>注意 0</span><span class='alert-pill watch'>觀察 4</span></div></article>
+<article id='day-2026-05-22' class='daily-card normal'><span>2026-05-22</span><strong>440,708</strong><em>實際產量</em><div class='daily-rate'>達成率 109.3%</div><div class='daily-alerts'><span class='alert-pill danger'>注意 2</span><span class='alert-pill watch'>觀察 8</span></div></article>
+  </div>
+
+  <h2 class="section-title">產線產能/工序 趨勢分析表</h2>
+  <div class="section-note">優先看近 3 日平均低、低於 80% 天數多，或今天突然下降的項目。</div>
+  <div class="table-legend">
+    <span class="legend-pill danger">粉紅底：低於 60%，注意</span>
+    <span class="legend-pill watch">綠色底：低於 80%，觀察</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>產線</th><th>工序</th><th>今天</th><th>近 3 日平均</th><th>7 日平均</th><th>低於 80%</th><th>趨勢</th><th>7 日走勢</th><th>主管建議</th></tr></thead>
+      <tbody><tr class='watch'>
+  <td>A 線</td>
+  <td><strong>Button holes</strong><span>開鈕孔</span></td>
+  <td>61.3%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 2,418 / 預估 3,100，達成率 78.0%&#10;2026-05-21：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-22：實際 1,900 / 預估 3,100，達成率 61.3%" title="近 3 日產能明細&#10;2026-05-20：實際 2,418 / 預估 3,100，達成率 78.0%&#10;2026-05-21：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-22：實際 1,900 / 預估 3,100，達成率 61.3%">71.4%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,232 / 預估 3,100，達成率 72.0%&#10;2026-05-17：實際 2,821 / 預估 3,100，達成率 91.0%&#10;2026-05-18：實際 3,410 / 預估 3,100，達成率 110.0%&#10;2026-05-19：實際 2,573 / 預估 3,100，達成率 83.0%&#10;2026-05-20：實際 2,418 / 預估 3,100，達成率 78.0%&#10;2026-05-21：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-22：實際 1,900 / 預估 3,100，達成率 61.3%" title="7 日產能明細&#10;2026-05-16：實際 2,232 / 預估 3,100，達成率 72.0%&#10;2026-05-17：實際 2,821 / 預估 3,100，達成率 91.0%&#10;2026-05-18：實際 3,410 / 預估 3,100，達成率 110.0%&#10;2026-05-19：實際 2,573 / 預估 3,100，達成率 83.0%&#10;2026-05-20：實際 2,418 / 預估 3,100，達成率 78.0%&#10;2026-05-21：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-22：實際 1,900 / 預估 3,100，達成率 61.3%">81.5%</td>
+  <td>4 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='72.0%'></span><span class='spark-bar normal' style='height:' title='91.0%'></span><span class='spark-bar normal' style='height:' title='110.0%'></span><span class='spark-bar normal' style='height:' title='83.0%'></span><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar watch' style='height:' title='61.3%'></span></div></td>
+  <td>近 3 日平均偏低，不像單日波動，建議追查共同原因。</td>
+</tr>
+<tr class='watch'>
+  <td>A 線</td>
+  <td><strong>Overlock pockets</strong><span>拷克口袋</span></td>
+  <td>35.2%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 2,441 / 預估 2,325，達成率 105.0%&#10;2026-05-21：實際 1,814 / 預估 2,325，達成率 78.0%&#10;2026-05-22：實際 819 / 預估 2,325，達成率 35.2%" title="近 3 日產能明細&#10;2026-05-20：實際 2,441 / 預估 2,325，達成率 105.0%&#10;2026-05-21：實際 1,814 / 預估 2,325，達成率 78.0%&#10;2026-05-22：實際 819 / 預估 2,325，達成率 35.2%">72.7%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,046 / 預估 2,325，達成率 88.0%&#10;2026-05-17：實際 2,186 / 預估 2,325，達成率 94.0%&#10;2026-05-18：實際 2,627 / 預估 2,325，達成率 113.0%&#10;2026-05-19：實際 2,000 / 預估 2,325，達成率 86.0%&#10;2026-05-20：實際 2,441 / 預估 2,325，達成率 105.0%&#10;2026-05-21：實際 1,814 / 預估 2,325，達成率 78.0%&#10;2026-05-22：實際 819 / 預估 2,325，達成率 35.2%" title="7 日產能明細&#10;2026-05-16：實際 2,046 / 預估 2,325，達成率 88.0%&#10;2026-05-17：實際 2,186 / 預估 2,325，達成率 94.0%&#10;2026-05-18：實際 2,627 / 預估 2,325，達成率 113.0%&#10;2026-05-19：實際 2,000 / 預估 2,325，達成率 86.0%&#10;2026-05-20：實際 2,441 / 預估 2,325，達成率 105.0%&#10;2026-05-21：實際 1,814 / 預估 2,325，達成率 78.0%&#10;2026-05-22：實際 819 / 預估 2,325，達成率 35.2%">85.6%</td>
+  <td>2 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='88.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='113.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='105.0%'></span><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar danger' style='height:' title='35.2%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td>A 線</td>
+  <td><strong>Plain Final Pocket Attachment</strong><span>口袋貼合</span></td>
+  <td>40.4%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-21：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-22：實際 1,252 / 預估 3,100，達成率 40.4%" title="近 3 日產能明細&#10;2026-05-20：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-21：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-22：實際 1,252 / 預估 3,100，達成率 40.4%">74.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 3,038 / 預估 3,100，達成率 98.0%&#10;2026-05-17：實際 2,883 / 預估 3,100，達成率 93.0%&#10;2026-05-18：實際 2,790 / 預估 3,100，達成率 90.0%&#10;2026-05-19：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-20：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-21：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-22：實際 1,252 / 預估 3,100，達成率 40.4%" title="7 日產能明細&#10;2026-05-16：實際 3,038 / 預估 3,100，達成率 98.0%&#10;2026-05-17：實際 2,883 / 預估 3,100，達成率 93.0%&#10;2026-05-18：實際 2,790 / 預估 3,100，達成率 90.0%&#10;2026-05-19：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-20：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-21：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-22：實際 1,252 / 預估 3,100，達成率 40.4%">87.6%</td>
+  <td>1 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='93.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar normal' style='height:' title='82.0%'></span><span class='spark-bar normal' style='height:' title='101.0%'></span><span class='spark-bar danger' style='height:' title='40.4%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Plain pockets back &amp; front</strong><span>前後口袋平車</span></td>
+  <td>77.6%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,147 / 預估 1,550，達成率 74.0%&#10;2026-05-21：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-22：實際 1,202 / 預估 1,550，達成率 77.6%" title="近 3 日產能明細&#10;2026-05-20：實際 1,147 / 預估 1,550，達成率 74.0%&#10;2026-05-21：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-22：實際 1,202 / 預估 1,550，達成率 77.6%">81.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,023 / 預估 1,550，達成率 66.0%&#10;2026-05-17：實際 1,689 / 預估 1,550，達成率 109.0%&#10;2026-05-18：實際 1,271 / 預估 1,550，達成率 82.0%&#10;2026-05-19：實際 1,767 / 預估 1,550，達成率 114.0%&#10;2026-05-20：實際 1,147 / 預估 1,550，達成率 74.0%&#10;2026-05-21：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-22：實際 1,202 / 預估 1,550，達成率 77.6%" title="7 日產能明細&#10;2026-05-16：實際 1,023 / 預估 1,550，達成率 66.0%&#10;2026-05-17：實際 1,689 / 預估 1,550，達成率 109.0%&#10;2026-05-18：實際 1,271 / 預估 1,550，達成率 82.0%&#10;2026-05-19：實際 1,767 / 預估 1,550，達成率 114.0%&#10;2026-05-20：實際 1,147 / 預估 1,550，達成率 74.0%&#10;2026-05-21：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-22：實際 1,202 / 預估 1,550，達成率 77.6%">87.9%</td>
+  <td>3 天</td>
+  <td>持平</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='66.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar normal' style='height:' title='82.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar watch' style='height:' title='74.0%'></span><span class='spark-bar normal' style='height:' title='93.0%'></span><span class='spark-bar watch' style='height:' title='77.6%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Overlock side seam</strong><span>拷克側骨</span></td>
+  <td>83.7%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 915 / 預估 1,551，達成率 59.0%&#10;2026-05-21：實際 1,582 / 預估 1,551，達成率 102.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%" title="近 3 日產能明細&#10;2026-05-20：實際 915 / 預估 1,551，達成率 59.0%&#10;2026-05-21：實際 1,582 / 預估 1,551，達成率 102.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%">81.6%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,737 / 預估 1,551，達成率 112.0%&#10;2026-05-17：實際 1,117 / 預估 1,551，達成率 72.0%&#10;2026-05-18：實際 1,411 / 預估 1,551，達成率 91.0%&#10;2026-05-19：實際 1,706 / 預估 1,551，達成率 110.0%&#10;2026-05-20：實際 915 / 預估 1,551，達成率 59.0%&#10;2026-05-21：實際 1,582 / 預估 1,551，達成率 102.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%" title="7 日產能明細&#10;2026-05-16：實際 1,737 / 預估 1,551，達成率 112.0%&#10;2026-05-17：實際 1,117 / 預估 1,551，達成率 72.0%&#10;2026-05-18：實際 1,411 / 預估 1,551，達成率 91.0%&#10;2026-05-19：實際 1,706 / 預估 1,551，達成率 110.0%&#10;2026-05-20：實際 915 / 預估 1,551，達成率 59.0%&#10;2026-05-21：實際 1,582 / 預估 1,551，達成率 102.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%">90.0%</td>
+  <td>2 天</td>
+  <td>持平</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='112.0%'></span><span class='spark-bar watch' style='height:' title='72.0%'></span><span class='spark-bar normal' style='height:' title='91.0%'></span><span class='spark-bar normal' style='height:' title='110.0%'></span><span class='spark-bar danger' style='height:' title='59.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar normal' style='height:' title='83.7%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>上衣包裝線</td>
+  <td><strong>入箱 BOXES  (US ASSORT)</strong><span>入箱</span></td>
+  <td>78.7%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 22,752 / 預估 28,800，達成率 79.0%&#10;2026-05-21：實際 28,224 / 預估 28,800，達成率 98.0%&#10;2026-05-22：實際 22,678 / 預估 28,800，達成率 78.7%" title="近 3 日產能明細&#10;2026-05-20：實際 22,752 / 預估 28,800，達成率 79.0%&#10;2026-05-21：實際 28,224 / 預估 28,800，達成率 98.0%&#10;2026-05-22：實際 22,678 / 預估 28,800，達成率 78.7%">85.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 20,448 / 預估 28,800，達成率 71.0%&#10;2026-05-17：實際 32,832 / 預估 28,800，達成率 114.0%&#10;2026-05-18：實際 25,056 / 預估 28,800，達成率 87.0%&#10;2026-05-19：實際 30,528 / 預估 28,800，達成率 106.0%&#10;2026-05-20：實際 22,752 / 預估 28,800，達成率 79.0%&#10;2026-05-21：實際 28,224 / 預估 28,800，達成率 98.0%&#10;2026-05-22：實際 22,678 / 預估 28,800，達成率 78.7%" title="7 日產能明細&#10;2026-05-16：實際 20,448 / 預估 28,800，達成率 71.0%&#10;2026-05-17：實際 32,832 / 預估 28,800，達成率 114.0%&#10;2026-05-18：實際 25,056 / 預估 28,800，達成率 87.0%&#10;2026-05-19：實際 30,528 / 預估 28,800，達成率 106.0%&#10;2026-05-20：實際 22,752 / 預估 28,800，達成率 79.0%&#10;2026-05-21：實際 28,224 / 預估 28,800，達成率 98.0%&#10;2026-05-22：實際 22,678 / 預估 28,800，達成率 78.7%">90.5%</td>
+  <td>3 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='71.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar watch' style='height:' title='78.7%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Plain Lable</strong><span>車標籤</span></td>
+  <td>86.5%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-21：實際 2,294 / 預估 3,100，達成率 74.0%&#10;2026-05-22：實際 2,680 / 預估 3,100，達成率 86.5%" title="近 3 日產能明細&#10;2026-05-20：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-21：實際 2,294 / 預估 3,100，達成率 74.0%&#10;2026-05-22：實際 2,680 / 預估 3,100，達成率 86.5%">87.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 3,627 / 預估 3,100，達成率 117.0%&#10;2026-05-17：實際 2,046 / 預估 3,100，達成率 66.0%&#10;2026-05-18：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-19：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-20：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-21：實際 2,294 / 預估 3,100，達成率 74.0%&#10;2026-05-22：實際 2,680 / 預估 3,100，達成率 86.5%" title="7 日產能明細&#10;2026-05-16：實際 3,627 / 預估 3,100，達成率 117.0%&#10;2026-05-17：實際 2,046 / 預估 3,100，達成率 66.0%&#10;2026-05-18：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-19：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-20：實際 3,131 / 預估 3,100，達成率 101.0%&#10;2026-05-21：實際 2,294 / 預估 3,100，達成率 74.0%&#10;2026-05-22：實際 2,680 / 預估 3,100，達成率 86.5%">90.8%</td>
+  <td>2 天</td>
+  <td>持平</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='117.0%'></span><span class='spark-bar watch' style='height:' title='66.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar normal' style='height:' title='82.0%'></span><span class='spark-bar normal' style='height:' title='101.0%'></span><span class='spark-bar watch' style='height:' title='74.0%'></span><span class='spark-bar normal' style='height:' title='86.5%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Sampo Top Stitch</strong><span>裝飾線</span></td>
+  <td>83.7%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,629 / 預估 1,551，達成率 105.0%&#10;2026-05-21：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%" title="近 3 日產能明細&#10;2026-05-20：實際 1,629 / 預估 1,551，達成率 105.0%&#10;2026-05-21：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%">88.9%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,163 / 預估 1,551，達成率 75.0%&#10;2026-05-17：實際 1,086 / 預估 1,551，達成率 70.0%&#10;2026-05-18：實際 1,954 / 預估 1,551，達成率 126.0%&#10;2026-05-19：實際 1,334 / 預估 1,551，達成率 86.0%&#10;2026-05-20：實際 1,629 / 預估 1,551，達成率 105.0%&#10;2026-05-21：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%" title="7 日產能明細&#10;2026-05-16：實際 1,163 / 預估 1,551，達成率 75.0%&#10;2026-05-17：實際 1,086 / 預估 1,551，達成率 70.0%&#10;2026-05-18：實際 1,954 / 預估 1,551，達成率 126.0%&#10;2026-05-19：實際 1,334 / 預估 1,551，達成率 86.0%&#10;2026-05-20：實際 1,629 / 預估 1,551，達成率 105.0%&#10;2026-05-21：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-22：實際 1,298 / 預估 1,551，達成率 83.7%">89.1%</td>
+  <td>3 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar watch' style='height:' title='70.0%'></span><span class='spark-bar normal' style='height:' title='126.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='105.0%'></span><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar normal' style='height:' title='83.7%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Waistband Marking</strong><span>腰頭畫位</span></td>
+  <td>77.2%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-21：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-22：實際 2,392 / 預估 3,100，達成率 77.2%" title="近 3 日產能明細&#10;2026-05-20：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-21：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-22：實際 2,392 / 預估 3,100，達成率 77.2%">89.4%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,449 / 預估 3,100，達成率 79.0%&#10;2026-05-17：實際 3,038 / 預估 3,100，達成率 98.0%&#10;2026-05-18：實際 3,627 / 預估 3,100，達成率 117.0%&#10;2026-05-19：實際 2,790 / 預估 3,100，達成率 90.0%&#10;2026-05-20：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-21：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-22：實際 2,392 / 預估 3,100，達成率 77.2%" title="7 日產能明細&#10;2026-05-16：實際 2,449 / 預估 3,100，達成率 79.0%&#10;2026-05-17：實際 3,038 / 預估 3,100，達成率 98.0%&#10;2026-05-18：實際 3,627 / 預估 3,100，達成率 117.0%&#10;2026-05-19：實際 2,790 / 預估 3,100，達成率 90.0%&#10;2026-05-20：實際 3,379 / 預估 3,100，達成率 109.0%&#10;2026-05-21：實際 2,542 / 預估 3,100，達成率 82.0%&#10;2026-05-22：實際 2,392 / 預估 3,100，達成率 77.2%">93.2%</td>
+  <td>2 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='117.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar normal' style='height:' title='82.0%'></span><span class='spark-bar watch' style='height:' title='77.2%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Ironing Pockets1</strong><span>燙口袋</span></td>
+  <td>73.0%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 3,503 / 預估 3,100，達成率 113.0%&#10;2026-05-21：實際 2,666 / 預估 3,100，達成率 86.0%&#10;2026-05-22：實際 2,262 / 預估 3,100，達成率 73.0%" title="近 3 日產能明細&#10;2026-05-20：實際 3,503 / 預估 3,100，達成率 113.0%&#10;2026-05-21：實際 2,666 / 預估 3,100，達成率 86.0%&#10;2026-05-22：實際 2,262 / 預估 3,100，達成率 73.0%">90.7%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,976 / 預估 3,100，達成率 96.0%&#10;2026-05-17：實際 3,162 / 預估 3,100，達成率 102.0%&#10;2026-05-18：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-19：實際 2,914 / 預估 3,100，達成率 94.0%&#10;2026-05-20：實際 3,503 / 預估 3,100，達成率 113.0%&#10;2026-05-21：實際 2,666 / 預估 3,100，達成率 86.0%&#10;2026-05-22：實際 2,262 / 預估 3,100，達成率 73.0%" title="7 日產能明細&#10;2026-05-16：實際 2,976 / 預估 3,100，達成率 96.0%&#10;2026-05-17：實際 3,162 / 預估 3,100，達成率 102.0%&#10;2026-05-18：實際 2,325 / 預估 3,100，達成率 75.0%&#10;2026-05-19：實際 2,914 / 預估 3,100，達成率 94.0%&#10;2026-05-20：實際 3,503 / 預估 3,100，達成率 113.0%&#10;2026-05-21：實際 2,666 / 預估 3,100，達成率 86.0%&#10;2026-05-22：實際 2,262 / 預估 3,100，達成率 73.0%">91.3%</td>
+  <td>2 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='96.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='113.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar watch' style='height:' title='73.0%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td>上衣包裝線</td>
+  <td><strong>打吊牌 HANG TAG</strong><span>打吊牌</span></td>
+  <td>103.2%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 21,504 / 預估 33,600，達成率 64.0%&#10;2026-05-21：實際 35,952 / 預估 33,600，達成率 107.0%&#10;2026-05-22：實際 34,670 / 預估 33,600，達成率 103.2%" title="近 3 日產能明細&#10;2026-05-20：實際 21,504 / 預估 33,600，達成率 64.0%&#10;2026-05-21：實際 35,952 / 預估 33,600，達成率 107.0%&#10;2026-05-22：實際 34,670 / 預估 33,600，達成率 103.2%">91.4%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 34,944 / 預估 33,600，達成率 104.0%&#10;2026-05-17：實際 25,872 / 預估 33,600，達成率 77.0%&#10;2026-05-18：實際 32,256 / 預估 33,600，達成率 96.0%&#10;2026-05-19：實際 38,640 / 預估 33,600，達成率 115.0%&#10;2026-05-20：實際 21,504 / 預估 33,600，達成率 64.0%&#10;2026-05-21：實際 35,952 / 預估 33,600，達成率 107.0%&#10;2026-05-22：實際 34,670 / 預估 33,600，達成率 103.2%" title="7 日產能明細&#10;2026-05-16：實際 34,944 / 預估 33,600，達成率 104.0%&#10;2026-05-17：實際 25,872 / 預估 33,600，達成率 77.0%&#10;2026-05-18：實際 32,256 / 預估 33,600，達成率 96.0%&#10;2026-05-19：實際 38,640 / 預估 33,600，達成率 115.0%&#10;2026-05-20：實際 21,504 / 預估 33,600，達成率 64.0%&#10;2026-05-21：實際 35,952 / 預估 33,600，達成率 107.0%&#10;2026-05-22：實際 34,670 / 預估 33,600，達成率 103.2%">95.2%</td>
+  <td>2 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='104.0%'></span><span class='spark-bar watch' style='height:' title='77.0%'></span><span class='spark-bar normal' style='height:' title='96.0%'></span><span class='spark-bar normal' style='height:' title='115.0%'></span><span class='spark-bar watch' style='height:' title='64.0%'></span><span class='spark-bar normal' style='height:' title='107.0%'></span><span class='spark-bar normal' style='height:' title='103.2%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>褲子包裝線</td>
+  <td><strong>入箱 BOX</strong><span>入箱</span></td>
+  <td>101.8%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 25,278 / 預估 31,998，達成率 79.0%&#10;2026-05-21：實際 31,358 / 預估 31,998，達成率 98.0%&#10;2026-05-22：實際 32,576 / 預估 31,998，達成率 101.8%" title="近 3 日產能明細&#10;2026-05-20：實際 25,278 / 預估 31,998，達成率 79.0%&#10;2026-05-21：實際 31,358 / 預估 31,998，達成率 98.0%&#10;2026-05-22：實際 32,576 / 預估 31,998，達成率 101.8%">92.9%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 34,558 / 預估 31,998，達成率 108.0%&#10;2026-05-17：實際 36,478 / 預估 31,998，達成率 114.0%&#10;2026-05-18：實際 27,838 / 預估 31,998，達成率 87.0%&#10;2026-05-19：實際 33,918 / 預估 31,998，達成率 106.0%&#10;2026-05-20：實際 25,278 / 預估 31,998，達成率 79.0%&#10;2026-05-21：實際 31,358 / 預估 31,998，達成率 98.0%&#10;2026-05-22：實際 32,576 / 預估 31,998，達成率 101.8%" title="7 日產能明細&#10;2026-05-16：實際 34,558 / 預估 31,998，達成率 108.0%&#10;2026-05-17：實際 36,478 / 預估 31,998，達成率 114.0%&#10;2026-05-18：實際 27,838 / 預估 31,998，達成率 87.0%&#10;2026-05-19：實際 33,918 / 預估 31,998，達成率 106.0%&#10;2026-05-20：實際 25,278 / 預估 31,998，達成率 79.0%&#10;2026-05-21：實際 31,358 / 預估 31,998，達成率 98.0%&#10;2026-05-22：實際 32,576 / 預估 31,998，達成率 101.8%">99.1%</td>
+  <td>1 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='108.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='101.8%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Bundle Girl</strong><span>分包 / 配包</span></td>
+  <td>77.4%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 3,565 / 預估 3,100，達成率 115.0%&#10;2026-05-21：實際 2,728 / 預估 3,100，達成率 88.0%&#10;2026-05-22：實際 2,400 / 預估 3,100，達成率 77.4%" title="近 3 日產能明細&#10;2026-05-20：實際 3,565 / 預估 3,100，達成率 115.0%&#10;2026-05-21：實際 2,728 / 預估 3,100，達成率 88.0%&#10;2026-05-22：實際 2,400 / 預估 3,100，達成率 77.4%">93.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,635 / 預估 3,100，達成率 85.0%&#10;2026-05-17：實際 2,480 / 預估 3,100，達成率 80.0%&#10;2026-05-18：實際 2,387 / 預估 3,100，達成率 77.0%&#10;2026-05-19：實際 2,976 / 預估 3,100，達成率 96.0%&#10;2026-05-20：實際 3,565 / 預估 3,100，達成率 115.0%&#10;2026-05-21：實際 2,728 / 預估 3,100，達成率 88.0%&#10;2026-05-22：實際 2,400 / 預估 3,100，達成率 77.4%" title="7 日產能明細&#10;2026-05-16：實際 2,635 / 預估 3,100，達成率 85.0%&#10;2026-05-17：實際 2,480 / 預估 3,100，達成率 80.0%&#10;2026-05-18：實際 2,387 / 預估 3,100，達成率 77.0%&#10;2026-05-19：實際 2,976 / 預估 3,100，達成率 96.0%&#10;2026-05-20：實際 3,565 / 預估 3,100，達成率 115.0%&#10;2026-05-21：實際 2,728 / 預估 3,100，達成率 88.0%&#10;2026-05-22：實際 2,400 / 預估 3,100，達成率 77.4%">88.3%</td>
+  <td>2 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='85.0%'></span><span class='spark-bar normal' style='height:' title='80.0%'></span><span class='spark-bar watch' style='height:' title='77.0%'></span><span class='spark-bar normal' style='height:' title='96.0%'></span><span class='spark-bar normal' style='height:' title='115.0%'></span><span class='spark-bar normal' style='height:' title='88.0%'></span><span class='spark-bar watch' style='height:' title='77.4%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td>褲子包裝線</td>
+  <td><strong>腰卡 JOKER TAG</strong><span>腰卡</span></td>
+  <td>112.6%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 24,320 / 預估 32,000，達成率 76.0%&#10;2026-05-21：實際 30,400 / 預估 32,000，達成率 95.0%&#10;2026-05-22：實際 36,032 / 預估 32,000，達成率 112.6%" title="近 3 日產能明細&#10;2026-05-20：實際 24,320 / 預估 32,000，達成率 76.0%&#10;2026-05-21：實際 30,400 / 預估 32,000，達成率 95.0%&#10;2026-05-22：實際 36,032 / 預估 32,000，達成率 112.6%">94.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 29,440 / 預估 32,000，達成率 92.0%&#10;2026-05-17：實際 35,520 / 預估 32,000，達成率 111.0%&#10;2026-05-18：實際 26,880 / 預估 32,000，達成率 84.0%&#10;2026-05-19：實際 25,280 / 預估 32,000，達成率 79.0%&#10;2026-05-20：實際 24,320 / 預估 32,000，達成率 76.0%&#10;2026-05-21：實際 30,400 / 預估 32,000，達成率 95.0%&#10;2026-05-22：實際 36,032 / 預估 32,000，達成率 112.6%" title="7 日產能明細&#10;2026-05-16：實際 29,440 / 預估 32,000，達成率 92.0%&#10;2026-05-17：實際 35,520 / 預估 32,000，達成率 111.0%&#10;2026-05-18：實際 26,880 / 預估 32,000，達成率 84.0%&#10;2026-05-19：實際 25,280 / 預估 32,000，達成率 79.0%&#10;2026-05-20：實際 24,320 / 預估 32,000，達成率 76.0%&#10;2026-05-21：實際 30,400 / 預估 32,000，達成率 95.0%&#10;2026-05-22：實際 36,032 / 預估 32,000，達成率 112.6%">92.8%</td>
+  <td>2 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='92.0%'></span><span class='spark-bar normal' style='height:' title='111.0%'></span><span class='spark-bar normal' style='height:' title='84.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar watch' style='height:' title='76.0%'></span><span class='spark-bar normal' style='height:' title='95.0%'></span><span class='spark-bar normal' style='height:' title='112.6%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>A 線</td>
+  <td><strong>Over Lock Cuffs</strong><span>拷克褲口</span></td>
+  <td>76.7%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,504 / 預估 1,551，達成率 97.0%&#10;2026-05-21：實際 1,799 / 預估 1,551，達成率 116.0%&#10;2026-05-22：實際 1,190 / 預估 1,551，達成率 76.7%" title="近 3 日產能明細&#10;2026-05-20：實際 1,504 / 預估 1,551，達成率 97.0%&#10;2026-05-21：實際 1,799 / 預估 1,551，達成率 116.0%&#10;2026-05-22：實際 1,190 / 預估 1,551，達成率 76.7%">96.6%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,954 / 預估 1,551，達成率 126.0%&#10;2026-05-17：實際 1,334 / 預估 1,551，達成率 86.0%&#10;2026-05-18：實際 1,256 / 預估 1,551，達成率 81.0%&#10;2026-05-19：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-20：實際 1,504 / 預估 1,551，達成率 97.0%&#10;2026-05-21：實際 1,799 / 預估 1,551，達成率 116.0%&#10;2026-05-22：實際 1,190 / 預估 1,551，達成率 76.7%" title="7 日產能明細&#10;2026-05-16：實際 1,954 / 預估 1,551，達成率 126.0%&#10;2026-05-17：實際 1,334 / 預估 1,551，達成率 86.0%&#10;2026-05-18：實際 1,256 / 預估 1,551，達成率 81.0%&#10;2026-05-19：實際 1,210 / 預估 1,551，達成率 78.0%&#10;2026-05-20：實際 1,504 / 預估 1,551，達成率 97.0%&#10;2026-05-21：實際 1,799 / 預估 1,551，達成率 116.0%&#10;2026-05-22：實際 1,190 / 預估 1,551，達成率 76.7%">94.4%</td>
+  <td>2 天</td>
+  <td>下降</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='126.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='81.0%'></span><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar normal' style='height:' title='97.0%'></span><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar watch' style='height:' title='76.7%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td>褲子包裝線</td>
+  <td><strong>貼尺貼 SIZE STICKER</strong><span>貼尺貼</span></td>
+  <td>123.9%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 24,952 / 預估 31,990，達成率 78.0%&#10;2026-05-21：實際 31,030 / 預估 31,990，達成率 97.0%&#10;2026-05-22：實際 39,620 / 預估 31,990，達成率 123.9%" title="近 3 日產能明細&#10;2026-05-20：實際 24,952 / 預估 31,990，達成率 78.0%&#10;2026-05-21：實際 31,030 / 預估 31,990，達成率 97.0%&#10;2026-05-22：實際 39,620 / 預估 31,990，達成率 123.9%">99.6%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 30,071 / 預估 31,990，達成率 94.0%&#10;2026-05-17：實際 36,149 / 預估 31,990，達成率 113.0%&#10;2026-05-18：實際 23,992 / 預估 31,990，達成率 75.0%&#10;2026-05-19：實際 33,590 / 預估 31,990，達成率 105.0%&#10;2026-05-20：實際 24,952 / 預估 31,990，達成率 78.0%&#10;2026-05-21：實際 31,030 / 預估 31,990，達成率 97.0%&#10;2026-05-22：實際 39,620 / 預估 31,990，達成率 123.9%" title="7 日產能明細&#10;2026-05-16：實際 30,071 / 預估 31,990，達成率 94.0%&#10;2026-05-17：實際 36,149 / 預估 31,990，達成率 113.0%&#10;2026-05-18：實際 23,992 / 預估 31,990，達成率 75.0%&#10;2026-05-19：實際 33,590 / 預估 31,990，達成率 105.0%&#10;2026-05-20：實際 24,952 / 預估 31,990，達成率 78.0%&#10;2026-05-21：實際 31,030 / 預估 31,990，達成率 97.0%&#10;2026-05-22：實際 39,620 / 預估 31,990，達成率 123.9%">98.0%</td>
+  <td>2 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='113.0%'></span><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar normal' style='height:' title='105.0%'></span><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar normal' style='height:' title='97.0%'></span><span class='spark-bar normal' style='height:' title='123.9%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>褲子包裝線</td>
+  <td><strong>配色 ASSORTMENT</strong><span>配色</span></td>
+  <td>132.6%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 24,000 / 預估 32,000，達成率 75.0%&#10;2026-05-21：實際 30,080 / 預估 32,000，達成率 94.0%&#10;2026-05-22：實際 42,432 / 預估 32,000，達成率 132.6%" title="近 3 日產能明細&#10;2026-05-20：實際 24,000 / 預估 32,000，達成率 75.0%&#10;2026-05-21：實際 30,080 / 預估 32,000，達成率 94.0%&#10;2026-05-22：實際 42,432 / 預估 32,000，達成率 132.6%">100.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 29,120 / 預估 32,000，達成率 91.0%&#10;2026-05-17：實際 35,200 / 預估 32,000，達成率 110.0%&#10;2026-05-18：實際 18,880 / 預估 32,000，達成率 59.0%&#10;2026-05-19：實際 32,640 / 預估 32,000，達成率 102.0%&#10;2026-05-20：實際 24,000 / 預估 32,000，達成率 75.0%&#10;2026-05-21：實際 30,080 / 預估 32,000，達成率 94.0%&#10;2026-05-22：實際 42,432 / 預估 32,000，達成率 132.6%" title="7 日產能明細&#10;2026-05-16：實際 29,120 / 預估 32,000，達成率 91.0%&#10;2026-05-17：實際 35,200 / 預估 32,000，達成率 110.0%&#10;2026-05-18：實際 18,880 / 預估 32,000，達成率 59.0%&#10;2026-05-19：實際 32,640 / 預估 32,000，達成率 102.0%&#10;2026-05-20：實際 24,000 / 預估 32,000，達成率 75.0%&#10;2026-05-21：實際 30,080 / 預估 32,000，達成率 94.0%&#10;2026-05-22：實際 42,432 / 預估 32,000，達成率 132.6%">94.8%</td>
+  <td>2 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='91.0%'></span><span class='spark-bar normal' style='height:' title='110.0%'></span><span class='spark-bar danger' style='height:' title='59.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='132.6%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr>
+<tr class='normal'>
+  <td>褲子包裝線</td>
+  <td><strong>折疊 FOLDING</strong><span>折疊</span></td>
+  <td>115.9%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 34,227 / 預估 31,988，達成率 107.0%&#10;2026-05-21：實際 25,590 / 預估 31,988，達成率 80.0%&#10;2026-05-22：實際 37,066 / 預估 31,988，達成率 115.9%" title="近 3 日產能明細&#10;2026-05-20：實際 34,227 / 預估 31,988，達成率 107.0%&#10;2026-05-21：實際 25,590 / 預估 31,988，達成率 80.0%&#10;2026-05-22：實際 37,066 / 預估 31,988，達成率 115.9%">101.0%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 16,954 / 預估 31,988，達成率 53.0%&#10;2026-05-17：實際 30,708 / 預估 31,988，達成率 96.0%&#10;2026-05-18：實際 36,786 / 預估 31,988，達成率 115.0%&#10;2026-05-19：實際 28,149 / 預估 31,988，達成率 88.0%&#10;2026-05-20：實際 34,227 / 預估 31,988，達成率 107.0%&#10;2026-05-21：實際 25,590 / 預估 31,988，達成率 80.0%&#10;2026-05-22：實際 37,066 / 預估 31,988，達成率 115.9%" title="7 日產能明細&#10;2026-05-16：實際 16,954 / 預估 31,988，達成率 53.0%&#10;2026-05-17：實際 30,708 / 預估 31,988，達成率 96.0%&#10;2026-05-18：實際 36,786 / 預估 31,988，達成率 115.0%&#10;2026-05-19：實際 28,149 / 預估 31,988，達成率 88.0%&#10;2026-05-20：實際 34,227 / 預估 31,988，達成率 107.0%&#10;2026-05-21：實際 25,590 / 預估 31,988，達成率 80.0%&#10;2026-05-22：實際 37,066 / 預估 31,988，達成率 115.9%">93.6%</td>
+  <td>1 天</td>
+  <td>改善</td>
+  <td><div class='sparkline'><span class='spark-bar danger' style='height:' title='53.0%'></span><span class='spark-bar normal' style='height:' title='96.0%'></span><span class='spark-bar normal' style='height:' title='115.0%'></span><span class='spark-bar normal' style='height:' title='88.0%'></span><span class='spark-bar normal' style='height:' title='107.0%'></span><span class='spark-bar normal' style='height:' title='80.0%'></span><span class='spark-bar normal' style='height:' title='115.9%'></span></div></td>
+  <td>目前趨勢可接受，持續觀察即可。</td>
+</tr></tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">員工產能 趨勢分析表</h2>
+  <div class="section-note">此區用來分辨「單日突發」與「連續多日偏低」的人員問題。</div>
+  <div class="table-legend">
+    <span class="legend-pill danger">粉紅底：低於 60%，注意</span>
+    <span class="legend-pill watch">綠色底：低於 80%，觀察</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>員工</th><th>產線</th><th>負責工序</th><th>今天</th><th>近 3 日平均</th><th>7 日平均</th><th>低於 80%</th><th>7 日走勢</th><th>主管建議</th></tr></thead>
+      <tbody><tr class='danger'>
+  <td><strong>MAJONASE  SEKHABISI</strong><span>(未填)</span></td>
+  <td>上衣包裝線</td>
+  <td>貼尺貼 STICKERS</td>
+  <td>5.0%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-21：實際 992 / 預估 1,600，達成率 62.0%&#10;2026-05-22：實際 90 / 預估 1,800，達成率 5.0%&#10;2026-05-22：實際 1,000 / 預估 1,600，達成率 62.5%" title="近 3 日產能明細&#10;2026-05-21：實際 992 / 預估 1,600，達成率 62.0%&#10;2026-05-22：實際 90 / 預估 1,800，達成率 5.0%&#10;2026-05-22：實際 1,000 / 預估 1,600，達成率 62.5%">43.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,494 / 預估 1,800，達成率 83.0%&#10;2026-05-16：實際 1,328 / 預估 1,600，達成率 83.0%&#10;2026-05-17：實際 1,632 / 預估 1,600，達成率 102.0%&#10;2026-05-17：實際 1,836 / 預估 1,800，達成率 102.0%&#10;2026-05-18：實際 1,584 / 預估 1,800，達成率 88.0%&#10;2026-05-18：實際 1,408 / 預估 1,600，達成率 88.0%&#10;2026-05-19：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-19：實際 1,692 / 預估 1,800，達成率 94.0%&#10;2026-05-20：實際 1,808 / 預估 1,600，達成率 113.0%&#10;2026-05-20：實際 2,034 / 預估 1,800，達成率 113.0%&#10;2026-05-21：實際 992 / 預估 1,600，達成率 62.0%&#10;2026-05-21：實際 1,116 / 預估 1,800，達成率 62.0%&#10;2026-05-22：實際 90 / 預估 1,800，達成率 5.0%&#10;2026-05-22：實際 1,000 / 預估 1,600，達成率 62.5%" title="7 日產能明細&#10;2026-05-16：實際 1,494 / 預估 1,800，達成率 83.0%&#10;2026-05-16：實際 1,328 / 預估 1,600，達成率 83.0%&#10;2026-05-17：實際 1,632 / 預估 1,600，達成率 102.0%&#10;2026-05-17：實際 1,836 / 預估 1,800，達成率 102.0%&#10;2026-05-18：實際 1,584 / 預估 1,800，達成率 88.0%&#10;2026-05-18：實際 1,408 / 預估 1,600，達成率 88.0%&#10;2026-05-19：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-19：實際 1,692 / 預估 1,800，達成率 94.0%&#10;2026-05-20：實際 1,808 / 預估 1,600，達成率 113.0%&#10;2026-05-20：實際 2,034 / 預估 1,800，達成率 113.0%&#10;2026-05-21：實際 992 / 預估 1,600，達成率 62.0%&#10;2026-05-21：實際 1,116 / 預估 1,800，達成率 62.0%&#10;2026-05-22：實際 90 / 預估 1,800，達成率 5.0%&#10;2026-05-22：實際 1,000 / 預估 1,600，達成率 62.5%">82.3%</td>
+  <td>4 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='83.0%'></span><span class='spark-bar normal' style='height:' title='83.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar normal' style='height:' title='88.0%'></span><span class='spark-bar normal' style='height:' title='88.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar normal' style='height:' title='113.0%'></span><span class='spark-bar normal' style='height:' title='113.0%'></span><span class='spark-bar watch' style='height:' title='62.0%'></span><span class='spark-bar watch' style='height:' title='62.0%'></span><span class='spark-bar watch' style='height:' title='62.5%'></span><span class='spark-bar danger' style='height:' title='5.0%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Malefu Tjotjela</strong><span>(未填)</span></td>
+  <td>A 線</td>
+  <td>Plain Final Pocket Attachment</td>
+  <td>5.0%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-21：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-22：實際 39 / 預估 775，達成率 5.0%" title="近 3 日產能明細&#10;2026-05-20：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-21：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-22：實際 39 / 預估 775，達成率 5.0%">63.3%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 736 / 預估 775，達成率 95.0%&#10;2026-05-18：實際 883 / 預估 775，達成率 114.0%&#10;2026-05-19：實際 674 / 預估 775，達成率 87.0%&#10;2026-05-20：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-21：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-22：實際 39 / 預估 775，達成率 5.0%" title="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 736 / 預估 775，達成率 95.0%&#10;2026-05-18：實際 883 / 預估 775，達成率 114.0%&#10;2026-05-19：實際 674 / 預估 775，達成率 87.0%&#10;2026-05-20：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-21：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-22：實際 39 / 預估 775，達成率 5.0%">82.1%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='89.0%'></span><span class='spark-bar normal' style='height:' title='95.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar danger' style='height:' title='5.0%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Makeneuoe Makoae</strong><span>(2507061)</span></td>
+  <td>A 線</td>
+  <td>Overlock pockets</td>
+  <td>19.4%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-21：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-22：實際 150 / 預估 775，達成率 19.4%" title="近 3 日產能明細&#10;2026-05-20：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-21：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-22：實際 150 / 預估 775，達成率 19.4%">65.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 736 / 預估 775，達成率 95.0%&#10;2026-05-17：實際 883 / 預估 775，達成率 114.0%&#10;2026-05-18：實際 674 / 預估 775，達成率 87.0%&#10;2026-05-19：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-20：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-21：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-22：實際 150 / 預估 775，達成率 19.4%" title="7 日產能明細&#10;2026-05-16：實際 736 / 預估 775，達成率 95.0%&#10;2026-05-17：實際 883 / 預估 775，達成率 114.0%&#10;2026-05-18：實際 674 / 預估 775，達成率 87.0%&#10;2026-05-19：實際 822 / 預估 775，達成率 106.0%&#10;2026-05-20：實際 612 / 預估 775，達成率 79.0%&#10;2026-05-21：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-22：實際 150 / 預估 775，達成率 19.4%">85.5%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='95.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar danger' style='height:' title='19.4%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Moselantja Motjetje</strong><span>(1901042)</span></td>
+  <td>A 線</td>
+  <td>Overlock pockets</td>
+  <td>43.1%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-21：實際 403 / 預估 775，達成率 52.0%&#10;2026-05-22：實際 334 / 預估 775，達成率 43.1%" title="近 3 日產能明細&#10;2026-05-20：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-21：實際 403 / 預估 775，達成率 52.0%&#10;2026-05-22：實際 334 / 預估 775，達成率 43.1%">66.0%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-17：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-18：實際 860 / 預估 775，達成率 111.0%&#10;2026-05-19：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-20：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-21：實際 403 / 預估 775，達成率 52.0%&#10;2026-05-22：實際 334 / 預估 775，達成率 43.1%" title="7 日產能明細&#10;2026-05-16：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-17：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-18：實際 860 / 預估 775，達成率 111.0%&#10;2026-05-19：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-20：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-21：實際 403 / 預估 775，達成率 52.0%&#10;2026-05-22：實際 334 / 預估 775，達成率 43.1%">79.7%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='73.0%'></span><span class='spark-bar normal' style='height:' title='92.0%'></span><span class='spark-bar normal' style='height:' title='111.0%'></span><span class='spark-bar normal' style='height:' title='84.0%'></span><span class='spark-bar normal' style='height:' title='103.0%'></span><span class='spark-bar danger' style='height:' title='52.0%'></span><span class='spark-bar danger' style='height:' title='43.1%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Malintle  Mahomaile</strong><span>(未填)</span></td>
+  <td>A 線</td>
+  <td>Overlock pockets</td>
+  <td>43.2%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-21：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-22：實際 335 / 預估 775，達成率 43.2%" title="近 3 日產能明細&#10;2026-05-20：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-21：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-22：實際 335 / 預估 775，達成率 43.2%">69.4%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 837 / 預估 775，達成率 108.0%&#10;2026-05-18：實際 442 / 預估 775，達成率 57.0%&#10;2026-05-19：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-20：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-21：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-22：實際 335 / 預估 775，達成率 43.2%" title="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 837 / 預估 775，達成率 108.0%&#10;2026-05-18：實際 442 / 預估 775，達成率 57.0%&#10;2026-05-19：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-20：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-21：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-22：實際 335 / 預估 775，達成率 43.2%">80.3%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='89.0%'></span><span class='spark-bar normal' style='height:' title='108.0%'></span><span class='spark-bar danger' style='height:' title='57.0%'></span><span class='spark-bar normal' style='height:' title='100.0%'></span><span class='spark-bar watch' style='height:' title='73.0%'></span><span class='spark-bar normal' style='height:' title='92.0%'></span><span class='spark-bar danger' style='height:' title='43.2%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Retselisitsoe Makhemeng</strong><span>(2601053)</span></td>
+  <td>A 線</td>
+  <td>Shaping Pockets、Plain Final Pocket Attachment</td>
+  <td>40.4%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,178 / 預估 1,550，達成率 76.0%&#10;2026-05-21：實際 1,472 / 預估 1,550，達成率 95.0%&#10;2026-05-22：實際 626 / 預估 1,550，達成率 40.4%" title="近 3 日產能明細&#10;2026-05-20：實際 1,178 / 預估 1,550，達成率 76.0%&#10;2026-05-21：實際 1,472 / 預估 1,550，達成率 95.0%&#10;2026-05-22：實際 626 / 預估 1,550，達成率 40.4%">70.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,426 / 預估 1,550，達成率 92.0%&#10;2026-05-17：實際 1,720 / 預估 1,550，達成率 111.0%&#10;2026-05-18：實際 930 / 預估 1,550，達成率 60.0%&#10;2026-05-19：實際 1,798 / 預估 1,550，達成率 116.0%&#10;2026-05-20：實際 1,178 / 預估 1,550，達成率 76.0%&#10;2026-05-21：實際 1,472 / 預估 1,550，達成率 95.0%&#10;2026-05-22：實際 626 / 預估 1,550，達成率 40.4%" title="7 日產能明細&#10;2026-05-16：實際 1,426 / 預估 1,550，達成率 92.0%&#10;2026-05-17：實際 1,720 / 預估 1,550，達成率 111.0%&#10;2026-05-18：實際 930 / 預估 1,550，達成率 60.0%&#10;2026-05-19：實際 1,798 / 預估 1,550，達成率 116.0%&#10;2026-05-20：實際 1,178 / 預估 1,550，達成率 76.0%&#10;2026-05-21：實際 1,472 / 預估 1,550，達成率 95.0%&#10;2026-05-22：實際 626 / 預估 1,550，達成率 40.4%">84.3%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='92.0%'></span><span class='spark-bar normal' style='height:' title='111.0%'></span><span class='spark-bar watch' style='height:' title='60.0%'></span><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar watch' style='height:' title='76.0%'></span><span class='spark-bar normal' style='height:' title='95.0%'></span><span class='spark-bar danger' style='height:' title='40.4%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>LIKELELI MOLEFI</strong><span>(未填)</span></td>
+  <td>上衣包裝線</td>
+  <td>打吊牌 HANG TAG</td>
+  <td>53.1%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-21：實際 2,448 / 預估 2,400，達成率 102.0%&#10;2026-05-22：實際 1,700 / 預估 3,200，達成率 53.1%&#10;2026-05-22：實際 1,400 / 預估 2,400，達成率 58.3%" title="近 3 日產能明細&#10;2026-05-21：實際 2,448 / 預估 2,400，達成率 102.0%&#10;2026-05-22：實際 1,700 / 預估 3,200，達成率 53.1%&#10;2026-05-22：實際 1,400 / 預估 2,400，達成率 58.3%">71.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,752 / 預估 3,200，達成率 86.0%&#10;2026-05-16：實際 2,064 / 預估 2,400，達成率 86.0%&#10;2026-05-17：實際 2,520 / 預估 2,400，達成率 105.0%&#10;2026-05-17：實際 3,360 / 預估 3,200，達成率 105.0%&#10;2026-05-18：實際 1,728 / 預估 3,200，達成率 54.0%&#10;2026-05-18：實際 1,296 / 預估 2,400，達成率 54.0%&#10;2026-05-19：實際 2,328 / 預估 2,400，達成率 97.0%&#10;2026-05-19：實際 3,104 / 預估 3,200，達成率 97.0%&#10;2026-05-20：實際 2,784 / 預估 2,400，達成率 116.0%&#10;2026-05-20：實際 3,712 / 預估 3,200，達成率 116.0%&#10;2026-05-21：實際 2,448 / 預估 2,400，達成率 102.0%&#10;2026-05-21：實際 3,264 / 預估 3,200，達成率 102.0%&#10;2026-05-22：實際 1,700 / 預估 3,200，達成率 53.1%&#10;2026-05-22：實際 1,400 / 預估 2,400，達成率 58.3%" title="7 日產能明細&#10;2026-05-16：實際 2,752 / 預估 3,200，達成率 86.0%&#10;2026-05-16：實際 2,064 / 預估 2,400，達成率 86.0%&#10;2026-05-17：實際 2,520 / 預估 2,400，達成率 105.0%&#10;2026-05-17：實際 3,360 / 預估 3,200，達成率 105.0%&#10;2026-05-18：實際 1,728 / 預估 3,200，達成率 54.0%&#10;2026-05-18：實際 1,296 / 預估 2,400，達成率 54.0%&#10;2026-05-19：實際 2,328 / 預估 2,400，達成率 97.0%&#10;2026-05-19：實際 3,104 / 預估 3,200，達成率 97.0%&#10;2026-05-20：實際 2,784 / 預估 2,400，達成率 116.0%&#10;2026-05-20：實際 3,712 / 預估 3,200，達成率 116.0%&#10;2026-05-21：實際 2,448 / 預估 2,400，達成率 102.0%&#10;2026-05-21：實際 3,264 / 預估 3,200，達成率 102.0%&#10;2026-05-22：實際 1,700 / 預估 3,200，達成率 53.1%&#10;2026-05-22：實際 1,400 / 預估 2,400，達成率 58.3%">88.0%</td>
+  <td>4 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='105.0%'></span><span class='spark-bar normal' style='height:' title='105.0%'></span><span class='spark-bar danger' style='height:' title='54.0%'></span><span class='spark-bar danger' style='height:' title='54.0%'></span><span class='spark-bar normal' style='height:' title='97.0%'></span><span class='spark-bar normal' style='height:' title='97.0%'></span><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar danger' style='height:' title='58.3%'></span><span class='spark-bar danger' style='height:' title='53.1%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Mabohlokoa Letsoara</strong><span>(2201072)</span></td>
+  <td>A 線</td>
+  <td>Button holes</td>
+  <td>32.3%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-21：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-22：實際 500 / 預估 1,550，達成率 32.3%" title="近 3 日產能明細&#10;2026-05-20：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-21：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-22：實際 500 / 預估 1,550，達成率 32.3%">71.8%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,348 / 預估 1,550，達成率 87.0%&#10;2026-05-17：實際 1,643 / 預估 1,550，達成率 106.0%&#10;2026-05-18：實際 1,224 / 預估 1,550，達成率 79.0%&#10;2026-05-19：實際 1,519 / 預估 1,550，達成率 98.0%&#10;2026-05-20：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-21：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-22：實際 500 / 預估 1,550，達成率 32.3%" title="7 日產能明細&#10;2026-05-16：實際 1,348 / 預估 1,550，達成率 87.0%&#10;2026-05-17：實際 1,643 / 預估 1,550，達成率 106.0%&#10;2026-05-18：實際 1,224 / 預估 1,550，達成率 79.0%&#10;2026-05-19：實際 1,519 / 預估 1,550，達成率 98.0%&#10;2026-05-20：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-21：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-22：實際 500 / 預估 1,550，達成率 32.3%">83.6%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='93.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar danger' style='height:' title='32.3%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='watch'>
+  <td><strong>Ts&#39;oanelo Sechache</strong><span>(未填)</span></td>
+  <td>A 線</td>
+  <td>Ironing Pockets1</td>
+  <td>61.3%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,116 / 預估 1,550，達成率 72.0%&#10;2026-05-21：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%" title="近 3 日產能明細&#10;2026-05-20：實際 1,116 / 預估 1,550，達成率 72.0%&#10;2026-05-21：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%">79.1%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-17：實際 1,658 / 預估 1,550，達成率 107.0%&#10;2026-05-18：實際 1,240 / 預估 1,550，達成率 80.0%&#10;2026-05-19：實際 1,534 / 預估 1,550，達成率 99.0%&#10;2026-05-20：實際 1,116 / 預估 1,550，達成率 72.0%&#10;2026-05-21：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%" title="7 日產能明細&#10;2026-05-16：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-17：實際 1,658 / 預估 1,550，達成率 107.0%&#10;2026-05-18：實際 1,240 / 預估 1,550，達成率 80.0%&#10;2026-05-19：實際 1,534 / 預估 1,550，達成率 99.0%&#10;2026-05-20：實際 1,116 / 預估 1,550，達成率 72.0%&#10;2026-05-21：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%">83.9%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='64.0%'></span><span class='spark-bar normal' style='height:' title='107.0%'></span><span class='spark-bar normal' style='height:' title='80.0%'></span><span class='spark-bar normal' style='height:' title='99.0%'></span><span class='spark-bar watch' style='height:' title='72.0%'></span><span class='spark-bar normal' style='height:' title='104.0%'></span><span class='spark-bar watch' style='height:' title='61.3%'></span></div></td>
+  <td>近 3 日平均偏低，不像單日波動，建議追查共同原因。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>PUSELETSO MARUMO</strong><span>(未填)</span></td>
+  <td>上衣包裝線</td>
+  <td>貼尺貼 STICKERS</td>
+  <td>72.5%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,200 / 預估 1,600，達成率 75.0%&#10;2026-05-21：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-22：實際 1,160 / 預估 1,600，達成率 72.5%" title="近 3 日產能明細&#10;2026-05-20：實際 1,200 / 預估 1,600，達成率 75.0%&#10;2026-05-21：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-22：實際 1,160 / 預估 1,600，達成率 72.5%">80.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,456 / 預估 1,600，達成率 91.0%&#10;2026-05-17：實際 1,376 / 預估 1,600，達成率 86.0%&#10;2026-05-18：實際 1,328 / 預估 1,600，達成率 83.0%&#10;2026-05-19：實際 1,632 / 預估 1,600，達成率 102.0%&#10;2026-05-20：實際 1,200 / 預估 1,600，達成率 75.0%&#10;2026-05-21：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-22：實際 1,160 / 預估 1,600，達成率 72.5%" title="7 日產能明細&#10;2026-05-16：實際 1,456 / 預估 1,600，達成率 91.0%&#10;2026-05-17：實際 1,376 / 預估 1,600，達成率 86.0%&#10;2026-05-18：實際 1,328 / 預估 1,600，達成率 83.0%&#10;2026-05-19：實際 1,632 / 預估 1,600，達成率 102.0%&#10;2026-05-20：實際 1,200 / 預估 1,600，達成率 75.0%&#10;2026-05-21：實際 1,504 / 預估 1,600，達成率 94.0%&#10;2026-05-22：實際 1,160 / 預估 1,600，達成率 72.5%">86.2%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='91.0%'></span><span class='spark-bar normal' style='height:' title='86.0%'></span><span class='spark-bar normal' style='height:' title='83.0%'></span><span class='spark-bar normal' style='height:' title='102.0%'></span><span class='spark-bar watch' style='height:' title='75.0%'></span><span class='spark-bar normal' style='height:' title='94.0%'></span><span class='spark-bar watch' style='height:' title='72.5%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Palesa Mphanya</strong><span>(2507084)</span></td>
+  <td>A 線</td>
+  <td>Sampo Top Stitch</td>
+  <td>66.5%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 465 / 預估 517，達成率 90.0%&#10;2026-05-21：實際 439 / 預估 517，達成率 85.0%&#10;2026-05-22：實際 344 / 預估 517，達成率 66.5%" title="近 3 日產能明細&#10;2026-05-20：實際 465 / 預估 517，達成率 90.0%&#10;2026-05-21：實際 439 / 預估 517，達成率 85.0%&#10;2026-05-22：實際 344 / 預估 517，達成率 66.5%">80.5%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 548 / 預估 517，達成率 106.0%&#10;2026-05-17：實際 408 / 預估 517，達成率 79.0%&#10;2026-05-18：實際 507 / 預估 517，達成率 98.0%&#10;2026-05-19：實際 605 / 預估 517，達成率 117.0%&#10;2026-05-20：實際 465 / 預估 517，達成率 90.0%&#10;2026-05-21：實際 439 / 預估 517，達成率 85.0%&#10;2026-05-22：實際 344 / 預估 517，達成率 66.5%" title="7 日產能明細&#10;2026-05-16：實際 548 / 預估 517，達成率 106.0%&#10;2026-05-17：實際 408 / 預估 517，達成率 79.0%&#10;2026-05-18：實際 507 / 預估 517，達成率 98.0%&#10;2026-05-19：實際 605 / 預估 517，達成率 117.0%&#10;2026-05-20：實際 465 / 預估 517，達成率 90.0%&#10;2026-05-21：實際 439 / 預估 517，達成率 85.0%&#10;2026-05-22：實際 344 / 預估 517，達成率 66.5%">91.6%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='117.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar normal' style='height:' title='85.0%'></span><span class='spark-bar watch' style='height:' title='66.5%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Makhajoane Nthako</strong><span>(1607002)</span></td>
+  <td>A 線</td>
+  <td>Coverseam waistband</td>
+  <td>71.5%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 550 / 預估 775，達成率 71.0%&#10;2026-05-21：實際 783 / 預估 775，達成率 101.0%&#10;2026-05-22：實際 554 / 預估 775，達成率 71.5%" title="近 3 日產能明細&#10;2026-05-20：實際 550 / 預估 775，達成率 71.0%&#10;2026-05-21：實際 783 / 預估 775，達成率 101.0%&#10;2026-05-22：實際 554 / 預估 775，達成率 71.5%">81.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-17：實際 907 / 預估 775，達成率 117.0%&#10;2026-05-18：實際 697 / 預估 775，達成率 90.0%&#10;2026-05-19：實際 845 / 預估 775，達成率 109.0%&#10;2026-05-20：實際 550 / 預估 775，達成率 71.0%&#10;2026-05-21：實際 783 / 預估 775，達成率 101.0%&#10;2026-05-22：實際 554 / 預估 775，達成率 71.5%" title="7 日產能明細&#10;2026-05-16：實際 760 / 預估 775，達成率 98.0%&#10;2026-05-17：實際 907 / 預估 775，達成率 117.0%&#10;2026-05-18：實際 697 / 預估 775，達成率 90.0%&#10;2026-05-19：實際 845 / 預估 775，達成率 109.0%&#10;2026-05-20：實際 550 / 預估 775，達成率 71.0%&#10;2026-05-21：實際 783 / 預估 775，達成率 101.0%&#10;2026-05-22：實際 554 / 預估 775，達成率 71.5%">93.9%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='98.0%'></span><span class='spark-bar normal' style='height:' title='117.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar watch' style='height:' title='71.0%'></span><span class='spark-bar normal' style='height:' title='101.0%'></span><span class='spark-bar watch' style='height:' title='71.5%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Mpho Thibiri</strong><span>(1608137)</span></td>
+  <td>A 線</td>
+  <td>Plain Cuffs+elastic</td>
+  <td>71.0%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-21：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%" title="近 3 日產能明細&#10;2026-05-20：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-21：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%">81.3%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 899 / 預估 775，達成率 116.0%&#10;2026-05-17：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-18：實際 837 / 預估 775，達成率 108.0%&#10;2026-05-19：實際 442 / 預估 775，達成率 57.0%&#10;2026-05-20：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-21：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%" title="7 日產能明細&#10;2026-05-16：實際 899 / 預估 775，達成率 116.0%&#10;2026-05-17：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-18：實際 837 / 預估 775，達成率 108.0%&#10;2026-05-19：實際 442 / 預估 775，達成率 57.0%&#10;2026-05-20：實際 775 / 預估 775，達成率 100.0%&#10;2026-05-21：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%">87.7%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar normal' style='height:' title='89.0%'></span><span class='spark-bar normal' style='height:' title='108.0%'></span><span class='spark-bar danger' style='height:' title='57.0%'></span><span class='spark-bar normal' style='height:' title='100.0%'></span><span class='spark-bar watch' style='height:' title='73.0%'></span><span class='spark-bar watch' style='height:' title='71.0%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>MABAKOENA THAMAE</strong><span>(未填)</span></td>
+  <td>上衣包裝線</td>
+  <td>打吊牌 HANG TAG</td>
+  <td>56.3%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 3,456 / 預估 3,200，達成率 108.0%&#10;2026-05-21：實際 2,592 / 預估 3,200，達成率 81.0%&#10;2026-05-22：實際 1,800 / 預估 3,200，達成率 56.3%" title="近 3 日產能明細&#10;2026-05-20：實際 3,456 / 預估 3,200，達成率 108.0%&#10;2026-05-21：實際 2,592 / 預估 3,200，達成率 81.0%&#10;2026-05-22：實際 1,800 / 預估 3,200，達成率 56.3%">81.8%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 2,496 / 預估 3,200，達成率 78.0%&#10;2026-05-17：實際 3,104 / 預估 3,200，達成率 97.0%&#10;2026-05-18：實際 3,712 / 預估 3,200，達成率 116.0%&#10;2026-05-19：實際 2,848 / 預估 3,200，達成率 89.0%&#10;2026-05-20：實際 3,456 / 預估 3,200，達成率 108.0%&#10;2026-05-21：實際 2,592 / 預估 3,200，達成率 81.0%&#10;2026-05-22：實際 1,800 / 預估 3,200，達成率 56.3%" title="7 日產能明細&#10;2026-05-16：實際 2,496 / 預估 3,200，達成率 78.0%&#10;2026-05-17：實際 3,104 / 預估 3,200，達成率 97.0%&#10;2026-05-18：實際 3,712 / 預估 3,200，達成率 116.0%&#10;2026-05-19：實際 2,848 / 預估 3,200，達成率 89.0%&#10;2026-05-20：實際 3,456 / 預估 3,200，達成率 108.0%&#10;2026-05-21：實際 2,592 / 預估 3,200，達成率 81.0%&#10;2026-05-22：實際 1,800 / 預估 3,200，達成率 56.3%">89.3%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='78.0%'></span><span class='spark-bar normal' style='height:' title='97.0%'></span><span class='spark-bar normal' style='height:' title='116.0%'></span><span class='spark-bar normal' style='height:' title='89.0%'></span><span class='spark-bar normal' style='height:' title='108.0%'></span><span class='spark-bar normal' style='height:' title='81.0%'></span><span class='spark-bar danger' style='height:' title='56.3%'></span></div></td>
+  <td>今天明顯偏低，請先到現場確認是否突發停線、缺料、缺勤或漏登。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Relebohile Mojoale</strong><span>(2506034)</span></td>
+  <td>A 線</td>
+  <td>Plain waistband+ elastic</td>
+  <td>67.7%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,782 / 預估 1,550，達成率 115.0%&#10;2026-05-21：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-22：實際 1,050 / 預估 1,550，達成率 67.7%" title="近 3 日產能明細&#10;2026-05-20：實際 1,782 / 預估 1,550，達成率 115.0%&#10;2026-05-21：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-22：實際 1,050 / 預估 1,550，達成率 67.7%">82.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,318 / 預估 1,550，達成率 85.0%&#10;2026-05-17：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-18：實際 1,194 / 預估 1,550，達成率 77.0%&#10;2026-05-19：實際 1,689 / 預估 1,550，達成率 109.0%&#10;2026-05-20：實際 1,782 / 預估 1,550，達成率 115.0%&#10;2026-05-21：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-22：實際 1,050 / 預估 1,550，達成率 67.7%" title="7 日產能明細&#10;2026-05-16：實際 1,318 / 預估 1,550，達成率 85.0%&#10;2026-05-17：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-18：實際 1,194 / 預估 1,550，達成率 77.0%&#10;2026-05-19：實際 1,689 / 預估 1,550，達成率 109.0%&#10;2026-05-20：實際 1,782 / 預估 1,550，達成率 115.0%&#10;2026-05-21：實際 992 / 預估 1,550，達成率 64.0%&#10;2026-05-22：實際 1,050 / 預估 1,550，達成率 67.7%">88.8%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='85.0%'></span><span class='spark-bar normal' style='height:' title='104.0%'></span><span class='spark-bar watch' style='height:' title='77.0%'></span><span class='spark-bar normal' style='height:' title='109.0%'></span><span class='spark-bar normal' style='height:' title='115.0%'></span><span class='spark-bar watch' style='height:' title='64.0%'></span><span class='spark-bar watch' style='height:' title='67.7%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Fumane Nkone</strong><span>(1807025)</span></td>
+  <td>A 線</td>
+  <td>Ironing Lining</td>
+  <td>61.3%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-21：實際 1,488 / 預估 1,550，達成率 96.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%" title="近 3 日產能明細&#10;2026-05-20：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-21：實際 1,488 / 預估 1,550，達成率 96.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%">82.4%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-17：實際 1,736 / 預估 1,550，達成率 112.0%&#10;2026-05-18：實際 946 / 預估 1,550，達成率 61.0%&#10;2026-05-19：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-20：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-21：實際 1,488 / 預估 1,550，達成率 96.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%" title="7 日產能明細&#10;2026-05-16：實際 1,442 / 預估 1,550，達成率 93.0%&#10;2026-05-17：實際 1,736 / 預估 1,550，達成率 112.0%&#10;2026-05-18：實際 946 / 預估 1,550，達成率 61.0%&#10;2026-05-19：實際 1,612 / 預估 1,550，達成率 104.0%&#10;2026-05-20：實際 1,395 / 預估 1,550，達成率 90.0%&#10;2026-05-21：實際 1,488 / 預估 1,550，達成率 96.0%&#10;2026-05-22：實際 950 / 預估 1,550，達成率 61.3%">88.2%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='93.0%'></span><span class='spark-bar normal' style='height:' title='112.0%'></span><span class='spark-bar watch' style='height:' title='61.0%'></span><span class='spark-bar normal' style='height:' title='104.0%'></span><span class='spark-bar normal' style='height:' title='90.0%'></span><span class='spark-bar normal' style='height:' title='96.0%'></span><span class='spark-bar watch' style='height:' title='61.3%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>Malefu Tjotjela</strong><span>(2602039)</span></td>
+  <td>A 線</td>
+  <td>Plain Cuffs+elastic</td>
+  <td>71.0%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-21：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%" title="近 3 日產能明細&#10;2026-05-20：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-21：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%">86.0%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-18：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-19：實際 860 / 預估 775，達成率 111.0%&#10;2026-05-20：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-21：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%" title="7 日產能明細&#10;2026-05-16：實際 690 / 預估 775，達成率 89.0%&#10;2026-05-17：實際 566 / 預估 775，達成率 73.0%&#10;2026-05-18：實際 713 / 預估 775，達成率 92.0%&#10;2026-05-19：實際 860 / 預估 775，達成率 111.0%&#10;2026-05-20：實際 651 / 預估 775，達成率 84.0%&#10;2026-05-21：實際 798 / 預估 775，達成率 103.0%&#10;2026-05-22：實際 550 / 預估 775，達成率 71.0%">89.0%</td>
+  <td>2 天</td>
+  <td><div class='sparkline'><span class='spark-bar normal' style='height:' title='89.0%'></span><span class='spark-bar watch' style='height:' title='73.0%'></span><span class='spark-bar normal' style='height:' title='92.0%'></span><span class='spark-bar normal' style='height:' title='111.0%'></span><span class='spark-bar normal' style='height:' title='84.0%'></span><span class='spark-bar normal' style='height:' title='103.0%'></span><span class='spark-bar watch' style='height:' title='71.0%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr>
+<tr class='normal'>
+  <td><strong>TEBOHO MAHOANA</strong><span>(未填)</span></td>
+  <td>上衣包裝線</td>
+  <td>入箱 BOXES  (US ASSORT)</td>
+  <td>73.5%</td>
+  <td class="tooltip-cell" data-tooltip="近 3 日產能明細&#10;2026-05-20：實際 7,632 / 預估 7,200，達成率 106.0%&#10;2026-05-21：實際 5,688 / 預估 7,200，達成率 79.0%&#10;2026-05-22：實際 5,294 / 預估 7,200，達成率 73.5%" title="近 3 日產能明細&#10;2026-05-20：實際 7,632 / 預估 7,200，達成率 106.0%&#10;2026-05-21：實際 5,688 / 預估 7,200，達成率 79.0%&#10;2026-05-22：實際 5,294 / 預估 7,200，達成率 73.5%">86.2%</td>
+  <td class="tooltip-cell" data-tooltip="7 日產能明細&#10;2026-05-16：實際 5,472 / 預估 7,200，達成率 76.0%&#10;2026-05-17：實際 6,840 / 預估 7,200，達成率 95.0%&#10;2026-05-18：實際 8,208 / 預估 7,200，達成率 114.0%&#10;2026-05-19：實際 6,264 / 預估 7,200，達成率 87.0%&#10;2026-05-20：實際 7,632 / 預估 7,200，達成率 106.0%&#10;2026-05-21：實際 5,688 / 預估 7,200，達成率 79.0%&#10;2026-05-22：實際 5,294 / 預估 7,200，達成率 73.5%" title="7 日產能明細&#10;2026-05-16：實際 5,472 / 預估 7,200，達成率 76.0%&#10;2026-05-17：實際 6,840 / 預估 7,200，達成率 95.0%&#10;2026-05-18：實際 8,208 / 預估 7,200，達成率 114.0%&#10;2026-05-19：實際 6,264 / 預估 7,200，達成率 87.0%&#10;2026-05-20：實際 7,632 / 預估 7,200，達成率 106.0%&#10;2026-05-21：實際 5,688 / 預估 7,200，達成率 79.0%&#10;2026-05-22：實際 5,294 / 預估 7,200，達成率 73.5%">90.1%</td>
+  <td>3 天</td>
+  <td><div class='sparkline'><span class='spark-bar watch' style='height:' title='76.0%'></span><span class='spark-bar normal' style='height:' title='95.0%'></span><span class='spark-bar normal' style='height:' title='114.0%'></span><span class='spark-bar normal' style='height:' title='87.0%'></span><span class='spark-bar normal' style='height:' title='106.0%'></span><span class='spark-bar watch' style='height:' title='79.0%'></span><span class='spark-bar watch' style='height:' title='73.5%'></span></div></td>
+  <td>今天比近期平均下降，請確認是否有臨時事件。</td>
+</tr></tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+node_modules/
+.cache/
+.replit.nix
+
+# Raw factory uploads may contain private employee and production data.
+work/
+*.xlsx
+
+# Local generated backups can be large. Keep the latest web demo in public/reports.
+outputs/checkpoints/
+outputs/github-upload/
+outputs/sample-run-visual/
+
+# OS/editor noise.
+Thumbs.db
+.DS_Store

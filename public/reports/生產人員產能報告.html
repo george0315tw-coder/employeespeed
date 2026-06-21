@@ -1,0 +1,5531 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>生產線 員工產能報告</title>
+<style>
+:root{--red:#b42318;--red-bg:#fff1f0;--red-line:#f1a5a0;--amber:#9a5b00;--amber-bg:#fff7e6;--green:#1f7a4d;--green-bg:#effaf3;--ink:#1f2933;--muted:#65758b;--line:#d9dee7;--panel:#ffffff;--page:#f4f6f8;--blue:#2457a6}
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei",Arial,sans-serif;margin:0;color:var(--ink);background:var(--page);line-height:1.45}
+.page{max-width:1280px;margin:0 auto;padding:24px}
+.hero{background:#1f2933;color:white;padding:26px 28px;border-radius:8px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:32px;letter-spacing:0}
+.hero .meta{color:#d7dee8;font-size:16px}
+.back-link{display:inline-flex;margin-top:12px;margin-right:8px;color:white;background:#334155;border:1px solid #64748b;border-radius:8px;padding:8px 12px;text-decoration:none}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px;margin:16px 0}
+.metric{background:white;border:1px solid var(--line);border-radius:8px;padding:14px}
+.metric span{display:block;color:var(--muted);font-size:15px}
+.metric strong{display:block;font-size:34px;margin-top:4px}
+.metric.danger{border-left:6px solid var(--red)}
+.metric.watch{border-left:6px solid var(--green)}
+.metric.normal{border-left:6px solid #94a3b8}
+.guide{background:white;border:1px solid var(--line);border-radius:8px;padding:14px;margin:16px 0;color:#334155}
+.person-group{background:white;border:1px solid var(--line);border-radius:8px;margin:14px 0;overflow:hidden}
+.person-group summary{list-style:none;cursor:pointer;font-size:22px;font-weight:800;padding:14px 16px}
+.person-group summary::-webkit-details-marker{display:none}
+.person-group.danger{border-left:9px solid var(--red)}
+.person-group.watch{border-left:9px solid var(--green)}
+.person-group.normal{border-left:9px solid #94a3b8}
+.employee-list{list-style:none;margin:0;padding:10px;background:#fbfcfe;border-top:1px solid var(--line)}
+.employee-item{display:grid;grid-template-columns:minmax(210px,1.2fr) minmax(210px,1.2fr) minmax(120px,.75fr) minmax(130px,.7fr) minmax(280px,1.5fr);gap:10px;align-items:start;background:white;border:1px solid #e3e8ef;border-radius:8px;margin:8px 0;padding:10px 12px}
+.employee-item.danger{background:linear-gradient(90deg,var(--red-bg),#fff)}
+.employee-item.watch{background:linear-gradient(90deg,var(--green-bg),#fff)}
+.employee-col{min-width:0}
+.col-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.employee-name{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.employee-id{font-size:16px;font-weight:800;color:#475569;margin-top:3px;overflow-wrap:anywhere}
+.cell-text{font-size:14px;color:#334155;overflow-wrap:anywhere}
+.employee-score{text-align:left}
+.employee-score strong{display:block;font-size:16px}
+.rate-value{display:block;font-size:22px;font-weight:800}
+.rate-value.danger{color:var(--red)}
+.rate-value.watch{color:var(--green)}
+.condition{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:13px;font-weight:800;padding:4px 9px;margin-top:5px}
+.condition.danger{background:var(--red);color:white}
+.condition.watch{background:#e8f7ef;color:var(--green);border:1px solid #9fd3b5}
+.condition.normal{background:#eef2f6;color:#334155;border:1px solid #cbd5e1}
+.person-empty{color:var(--muted);padding:12px}
+@media(max-width:980px){.employee-item{grid-template-columns:1fr 1fr}.employee-eval{grid-column:1 / -1}}
+@media(max-width:760px){.page{padding:12px}.summary{grid-template-columns:repeat(2,1fr)}.employee-item{grid-template-columns:1fr}.employee-eval{grid-column:auto}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="hero">
+    <h1>生產線 員工產能報告</h1>
+    <div class="meta">產出時間：2026-06-09 15:59:15。此頁只看生產線員工，依照注意、觀察、正常分組條列。</div>
+    <a class="back-link" href="產能警示報告.html">回到產線 / 製程報告</a>
+    <a class="back-link" href="每日產能趨勢模擬報告.html">打開每日趨勢模擬報告</a>
+  </section>
+
+  <section class="summary">
+    <div class="metric danger"><span>注意：低於 60%</span><strong>10</strong></div>
+    <div class="metric watch"><span>觀察：低於 80%</span><strong>42</strong></div>
+    <div class="metric normal"><span>正常：80% 以上</span><strong>166</strong></div>
+    <div class="metric"><span>人員紀錄總數</span><strong>218</strong></div>
+  </section>
+
+  <div class="guide">條列方式：每一列是一位生產線員工在同一份檔案、同一日期、同一產線下的產能表現。若同一人跨日期或跨產線，會分開列示。</div>
+
+  <details class="person-group danger" open>
+    <summary>注意：低於 60%，共 10 筆</summary>
+    <ol class='employee-list'><li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAJONASE  SEKHABISI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>0 / 1800</strong>
+    <span class="rate-value danger">0.0%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">有預估產量但實際為 0，請優先確認是否缺勤、調站、漏登、等待供料或仍在訓練。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malefu Tjotjela</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Final Pocket Attachment</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>0 / 775</strong>
+    <span class="rate-value danger">0.0%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">有預估產量但實際為 0，請優先確認是否缺勤、調站、漏登、等待供料或仍在訓練。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Makeneuoe Makoae</div>
+    <div class="employee-id">(2507061)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock pockets</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>150 / 775</strong>
+    <span class="rate-value danger">19.4%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能明顯不足，請確認熟練度、機台/工具、前工序供料與是否需要支援。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mabohlokoa Letsoara</div>
+    <div class="employee-id">(2201072)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Button holes</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>500 / 1550</strong>
+    <span class="rate-value danger">32.3%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能明顯不足，請確認熟練度、機台/工具、前工序供料與是否需要支援。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Retselisitsoe Makhemeng</div>
+    <div class="employee-id">(2601053)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Shaping Pockets、Plain Final Pocket Attachment</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>626 / 1550</strong>
+    <span class="rate-value danger">40.4%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能明顯不足，請確認熟練度、機台/工具、前工序供料與是否需要支援。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Moselantja Motjetje</div>
+    <div class="employee-id">(1901042)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock pockets</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>334 / 775</strong>
+    <span class="rate-value danger">43.1%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能明顯不足，請確認熟練度、機台/工具、前工序供料與是否需要支援。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malintle  Mahomaile</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock pockets</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>335 / 775</strong>
+    <span class="rate-value danger">43.2%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能明顯不足，請確認熟練度、機台/工具、前工序供料與是否需要支援。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIKELELI MOLEFI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1700 / 3200</strong>
+    <span class="rate-value danger">53.1%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">新人產能明顯不足，建議安排帶教或調整站位，避免放在關鍵瓶頸工序。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKOENA THAMAE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 3200</strong>
+    <span class="rate-value danger">56.3%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">新人產能明顯不足，建議安排帶教或調整站位，避免放在關鍵瓶頸工序。</div>
+  </div>
+</li>
+<li class="employee-item danger">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIKELELI MOLEFI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1400 / 2400</strong>
+    <span class="rate-value danger">58.3%</span>
+    <span class='condition danger'>注意</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">新人產能明顯不足，建議安排帶教或調整站位，避免放在關鍵瓶頸工序。</div>
+  </div>
+</li></ol>
+  </details>
+  <details class="person-group watch" open>
+    <summary>觀察：低於 80%，共 42 筆</summary>
+    <ol class='employee-list'><li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Fumane Nkone</div>
+    <div class="employee-id">(1807025)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Ironing Lining</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>950 / 1550</strong>
+    <span class="rate-value watch">61.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Ts&#39;oanelo Sechache</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Ironing Pockets1</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>950 / 1550</strong>
+    <span class="rate-value watch">61.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAJONASE  SEKHABISI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1000 / 1600</strong>
+    <span class="rate-value watch">62.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mancholo Nkhahle</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock side seam</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>344 / 517</strong>
+    <span class="rate-value watch">66.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Palesa Mphanya</div>
+    <div class="employee-id">(2507084)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Sampo Top Stitch</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>344 / 517</strong>
+    <span class="rate-value watch">66.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Ramakopolane Ntebehoheleng</div>
+    <div class="employee-id">(1801168)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Tacking waistband</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1050 / 1550</strong>
+    <span class="rate-value watch">67.7%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Relebohile Mojoale</div>
+    <div class="employee-id">(2506034)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain waistband+ elastic</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1050 / 1550</strong>
+    <span class="rate-value watch">67.7%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Alina Ntloana</div>
+    <div class="employee-id">(1604057)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Canseyer waistband</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>550 / 775</strong>
+    <span class="rate-value watch">71.0%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malefu Tjotjela</div>
+    <div class="employee-id">(2602039)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Cuffs+elastic</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>550 / 775</strong>
+    <span class="rate-value watch">71.0%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mpho Thibiri</div>
+    <div class="employee-id">(1608137)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Cuffs+elastic</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>550 / 775</strong>
+    <span class="rate-value watch">71.0%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Makhajoane Nthako</div>
+    <div class="employee-id">(1607002)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Coverseam waistband</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>554 / 775</strong>
+    <span class="rate-value watch">71.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Thamae Henriet</div>
+    <div class="employee-id">(1607062)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Coverseam waistband</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>555 / 775</strong>
+    <span class="rate-value watch">71.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PUSELETSO MARUMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1160 / 1600</strong>
+    <span class="rate-value watch">72.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TEBOHO MAHOANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOXES  (US ASSORT)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5294 / 7200</strong>
+    <span class="rate-value watch">73.5%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKOENA THAMAE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1770 / 2400</strong>
+    <span class="rate-value watch">73.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mabasia Ntepane</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Waistband Marking</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1153 / 1550</strong>
+    <span class="rate-value watch">74.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">ELIZABETH KOLOBE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>765 / 1028</strong>
+    <span class="rate-value watch">74.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NOMAZWATI  BOOPA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3582 / 4800</strong>
+    <span class="rate-value watch">74.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RELEBOHILE MATLAILANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3582 / 4800</strong>
+    <span class="rate-value watch">74.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TLALANE NYABELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3582 / 4800</strong>
+    <span class="rate-value watch">74.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TAOLANA KHAUTA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOXES  (US ASSORT)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5384 / 7200</strong>
+    <span class="rate-value watch">74.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOKOTE LESIBE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1113 / 1454</strong>
+    <span class="rate-value watch">76.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOKOTE LESIBE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1113 / 1454</strong>
+    <span class="rate-value watch">76.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malehlohonolo Maise</div>
+    <div class="employee-id">(1703094)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Over Lock Cuffs</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>396 / 517</strong>
+    <span class="rate-value watch">76.6%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Masingoaneng Keizara</div>
+    <div class="employee-id">(1905001)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Over Lock Cuffs</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>397 / 517</strong>
+    <span class="rate-value watch">76.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Pekane Matampe</div>
+    <div class="employee-id">(1603045)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Over Lock Cuffs</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>397 / 517</strong>
+    <span class="rate-value watch">76.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mabafokeng Lira</div>
+    <div class="employee-id">(1805035)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Bundle Girl</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1200 / 1550</strong>
+    <span class="rate-value watch">77.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mankukeng Nyamane</div>
+    <div class="employee-id">(new Operator)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Bundle Girl</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1200 / 1550</strong>
+    <span class="rate-value watch">77.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Molungoa Mapontso</div>
+    <div class="employee-id">(1801129)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain pockets back &amp; front</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>600 / 775</strong>
+    <span class="rate-value watch">77.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Retsepile Taole</div>
+    <div class="employee-id">(2501018)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Canseyer waistband</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>600 / 775</strong>
+    <span class="rate-value watch">77.4%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Makhothatso Mokone</div>
+    <div class="employee-id">(1802047)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain pockets back &amp; front</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>602 / 775</strong>
+    <span class="rate-value watch">77.7%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">HALIEO MAPESHOANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>802 / 1028</strong>
+    <span class="rate-value watch">78.0%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Thabelang Moetsana</div>
+    <div class="employee-id">(2507037)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain tacking waist band</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>607 / 775</strong>
+    <span class="rate-value watch">78.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">HLALEFANG SEROKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1139 / 1454</strong>
+    <span class="rate-value watch">78.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">HLALEFANG SEROKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1139 / 1454</strong>
+    <span class="rate-value watch">78.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMELLO  PATOSE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1144 / 1454</strong>
+    <span class="rate-value watch">78.7%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMELLO  PATOSE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1144 / 1454</strong>
+    <span class="rate-value watch">78.7%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LEBOHANG TEBA-TEBA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 2285</strong>
+    <span class="rate-value watch">78.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LEBOHANG TEBA-TEBA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 2285</strong>
+    <span class="rate-value watch">78.8%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mpho Sekonyela</div>
+    <div class="employee-id">(1801506)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain tacking waist band</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>612 / 775</strong>
+    <span class="rate-value watch">79.0%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malieketseng Soai</div>
+    <div class="employee-id">(1503026)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock waist band</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>410 / 517</strong>
+    <span class="rate-value watch">79.3%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li>
+<li class="employee-item watch">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mats&#39;epo Sekhonane (instructor)</div>
+    <div class="employee-id">(1505004)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Waistband Marking</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1239 / 1550</strong>
+    <span class="rate-value watch">79.9%</span>
+    <span class='condition watch'>觀察</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">個人產能偏低，建議巡線時觀察是否持續落後，並確認是否有等待、換線或資料登記問題。</div>
+  </div>
+</li></ol>
+  </details>
+  <details class="person-group normal">
+    <summary>正常：80% 以上，共 166 筆</summary>
+    <ol class='employee-list'><li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Lipolelo Matsoso</div>
+    <div class="employee-id">(1606022)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock waist band</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>414 / 517</strong>
+    <span class="rate-value normal">80.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mapoloko Rapotsa</div>
+    <div class="employee-id">(1701060)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock waist band</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>414 / 517</strong>
+    <span class="rate-value normal">80.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Matseko Mafa</div>
+    <div class="employee-id">(2506106)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock front Rise</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>625 / 775</strong>
+    <span class="rate-value normal">80.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Meriam Mejoane</div>
+    <div class="employee-id">(1509018)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Final Pocket Attachment</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>625 / 775</strong>
+    <span class="rate-value normal">80.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAPALESA  KONYANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>894 / 1107</strong>
+    <span class="rate-value normal">80.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Nthateng Mpeke</div>
+    <div class="employee-id">(2103022)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Shaping Pockets</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>626 / 775</strong>
+    <span class="rate-value normal">80.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Sebuoeng Moholehi</div>
+    <div class="employee-id">(2504051)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock front Rise</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>627 / 775</strong>
+    <span class="rate-value normal">80.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Tholoana Letseka</div>
+    <div class="employee-id">(1901034)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Final Pocket Attachment</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>627 / 775</strong>
+    <span class="rate-value normal">80.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMELLO NKATE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1636 / 2000</strong>
+    <span class="rate-value normal">81.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMELLO NKATE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1636 / 2000</strong>
+    <span class="rate-value normal">81.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TAOLANA KHAUTA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOXES  (US ASSORT)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>6000 / 7200</strong>
+    <span class="rate-value normal">83.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TEBOHO MAHOANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOXES  (US ASSORT)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>6000 / 7200</strong>
+    <span class="rate-value normal">83.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAPALESA  KONYANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>858 / 1028</strong>
+    <span class="rate-value normal">83.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHANYA TLALINYANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1600</strong>
+    <span class="rate-value normal">83.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mamaphokoane Nkhatho</div>
+    <div class="employee-id">(2410001)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Sampo Top Stitch Back &amp;Front</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>650 / 775</strong>
+    <span class="rate-value normal">83.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mamahooana Mahase</div>
+    <div class="employee-id">(2506119)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock inseam</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>651 / 775</strong>
+    <span class="rate-value normal">84.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAZANDILE RAMASOTHONYANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>930 / 1107</strong>
+    <span class="rate-value normal">84.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mapaki Khoale</div>
+    <div class="employee-id">(1806035)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Sampo Top Stitch Back &amp;Front</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>652 / 775</strong>
+    <span class="rate-value normal">84.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Maseetsa Leoma</div>
+    <div class="employee-id">(2501016)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock inseam</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>654 / 775</strong>
+    <span class="rate-value normal">84.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Itumeleng Thamae</div>
+    <div class="employee-id">(2201090)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Ironing Pockets1</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1312 / 1550</strong>
+    <span class="rate-value normal">84.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Malehlohonolo Matlali</div>
+    <div class="employee-id">(1801530)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Pocket positioning</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>656 / 775</strong>
+    <span class="rate-value normal">84.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mohlekoa Hlasi</div>
+    <div class="employee-id">(1707115)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Pocket positioning</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>656 / 775</strong>
+    <span class="rate-value normal">84.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMPHO HLAELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1360 / 1600</strong>
+    <span class="rate-value normal">85.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTSOAKI TJELA-TJELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1360 / 1600</strong>
+    <span class="rate-value normal">85.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mapontso Mofolo</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>942 / 1107</strong>
+    <span class="rate-value normal">85.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">ELIZABETH KOLOBE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>950 / 1107</strong>
+    <span class="rate-value normal">85.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Maseja Velaphe</div>
+    <div class="employee-id">(2501002)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock side seam</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>445 / 517</strong>
+    <span class="rate-value normal">86.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mosonngoa Nkoe</div>
+    <div class="employee-id">(1501226)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Sampo Top Stitch</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>445 / 517</strong>
+    <span class="rate-value normal">86.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHATO RABENG</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1380 / 1600</strong>
+    <span class="rate-value normal">86.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAHOPOLANG MATHOPELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1255 / 1454</strong>
+    <span class="rate-value normal">86.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAHOPOLANG MATHOPELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1255 / 1454</strong>
+    <span class="rate-value normal">86.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Kananelo Mokose</div>
+    <div class="employee-id">(1803039)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Bartack draw cord</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1550</strong>
+    <span class="rate-value normal">86.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Mpho Masakale</div>
+    <div class="employee-id">(1809030)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Lable</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1550</strong>
+    <span class="rate-value normal">86.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Regina Leokaoke</div>
+    <div class="employee-id">(1605070)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Bartack pockets</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1550</strong>
+    <span class="rate-value normal">86.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Sebongile Hatahata</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Plain Lable</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1550</strong>
+    <span class="rate-value normal">86.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABONANG POLILE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2773 / 3200</strong>
+    <span class="rate-value normal">86.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABONANG POLILE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2773 / 3200</strong>
+    <span class="rate-value normal">86.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAZANDILE RAMASOTHONYANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>900 / 1028</strong>
+    <span class="rate-value normal">87.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPOLE SEKEPE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1288 / 1454</strong>
+    <span class="rate-value normal">88.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPOLE SEKEPE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1288 / 1454</strong>
+    <span class="rate-value normal">88.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHAPELO MORUTLE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 2000</strong>
+    <span class="rate-value normal">90.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHAPELO MORUTLE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 2000</strong>
+    <span class="rate-value normal">90.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Kekeletso Phats&#39;oane</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Button holes、Part time tearing</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2800 / 3100</strong>
+    <span class="rate-value normal">90.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOSALA TSOEU</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5088 / 5333</strong>
+    <span class="rate-value normal">95.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOSALA TSOEU</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5088 / 5333</strong>
+    <span class="rate-value normal">95.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">HALIEO MAPESHOANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1065 / 1107</strong>
+    <span class="rate-value normal">96.2%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOSELANTJA TIKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2210 / 2285</strong>
+    <span class="rate-value normal">96.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOSELANTJA TIKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2210 / 2285</strong>
+    <span class="rate-value normal">96.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Marelebohile Mathaha</div>
+    <div class="employee-id">(2503014)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Sampo Top Stitch</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>509 / 517</strong>
+    <span class="rate-value normal">98.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">Thakane Mpharoane</div>
+    <div class="employee-id">(2504043)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">Overlock side seam</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">A 線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>509 / 517</strong>
+    <span class="rate-value normal">98.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKOENA QHELANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHANYA TLALINYANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMPHO HLAELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATANKISO TSIANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHATO RABENG</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSELISO MOKHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3200 / 3200</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTSOAKI TJELA-TJELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PUSELETSO MARUMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1800</strong>
+    <span class="rate-value normal">100.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TSEPANG LESIA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2300 / 2285</strong>
+    <span class="rate-value normal">100.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TSEPANG LESIA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2300 / 2285</strong>
+    <span class="rate-value normal">100.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATIEHO MOETSANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1638 / 1600</strong>
+    <span class="rate-value normal">102.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATIEHO MOETSANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1638 / 1600</strong>
+    <span class="rate-value normal">102.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIMPHO RALETAJA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1490 / 1454</strong>
+    <span class="rate-value normal">102.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIMPHO RALETAJA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1490 / 1454</strong>
+    <span class="rate-value normal">102.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATANKISO TSIANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1650 / 1600</strong>
+    <span class="rate-value normal">103.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BOKANG MOLOMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5600 / 5333</strong>
+    <span class="rate-value normal">105.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BOKANG MOLOMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5600 / 5333</strong>
+    <span class="rate-value normal">105.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOETI MOLEFE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5600 / 5333</strong>
+    <span class="rate-value normal">105.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOETI MOLEFE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">入箱 BOX</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5600 / 5333</strong>
+    <span class="rate-value normal">105.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKOENA QHELANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1700 / 1600</strong>
+    <span class="rate-value normal">106.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOSA   PHOHLOLI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1194 / 1107</strong>
+    <span class="rate-value normal">107.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KEKHETHUOE MASUPHA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1584 / 1454</strong>
+    <span class="rate-value normal">108.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KEKHETHUOE MASUPHA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1584 / 1454</strong>
+    <span class="rate-value normal">108.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOSA   PHOHLOLI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1141 / 1028</strong>
+    <span class="rate-value normal">111.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHUBELU CHAO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1235 / 1107</strong>
+    <span class="rate-value normal">111.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">FRANCINA RAMOOTSI</div>
+    <div class="employee-id">(1608005)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">FRANCINA RAMOOTSI</div>
+    <div class="employee-id">(1608005)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MANTOA MAKOTI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MANTOA MAKOTI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHAPELO CHOLOANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATHAPELO CHOLOANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSELISO TSHEMANE</div>
+    <div class="employee-id">(1804052)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSELISO TSHEMANE</div>
+    <div class="employee-id">(1804052)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSOAHAE MOQOLO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1600</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSOAHAE MOQOLO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1600</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PUSELETSO KOOKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RETSELISITSOE MOSEME</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">SEITHATI MAAPESA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 3200</strong>
+    <span class="rate-value normal">112.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LINEO MAJORO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1820 / 1600</strong>
+    <span class="rate-value normal">113.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LINEO MAJORO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1820 / 1600</strong>
+    <span class="rate-value normal">113.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALEKOENEA TIKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1220 / 1028</strong>
+    <span class="rate-value normal">118.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHUBELU CHAO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1223 / 1028</strong>
+    <span class="rate-value normal">119.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALIRA MARUMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1226 / 1028</strong>
+    <span class="rate-value normal">119.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NOMAZWATI  BOOPA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>4800 / 4000</strong>
+    <span class="rate-value normal">120.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RELEBOHILE MATLAILANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>4800 / 4000</strong>
+    <span class="rate-value normal">120.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TLALANE NYABELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>4800 / 4000</strong>
+    <span class="rate-value normal">120.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALEKOENEA TIKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1340 / 1107</strong>
+    <span class="rate-value normal">121.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIMPHO SELIBO</div>
+    <div class="employee-id">(2201015)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIMPHO SELIBO</div>
+    <div class="employee-id">(2201015)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIPUO TAOLANA</div>
+    <div class="employee-id">(1901527)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIPUO TAOLANA</div>
+    <div class="employee-id">(1901527)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKENEUOE MOSHESHE</div>
+    <div class="employee-id">(2005006)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKENEUOE MOSHESHE</div>
+    <div class="employee-id">(2005006)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOLAHLEHI NKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMOLAHLEHI NKOE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPHELETSO NKHECHE</div>
+    <div class="employee-id">(1801188)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPHELETSO NKHECHE</div>
+    <div class="employee-id">(1801188)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTHATI SEPEANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTHATI SEPEANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰卡 JOKER TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 2000</strong>
+    <span class="rate-value normal">121.5%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MANTHOLI MATIJANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2015 / 1600</strong>
+    <span class="rate-value normal">125.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MANTHOLI MATIJANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2015 / 1600</strong>
+    <span class="rate-value normal">125.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MARETHABILE SEUTLOALI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5096 / 4000</strong>
+    <span class="rate-value normal">127.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MARETHABILE SEUTLOALI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5096 / 4000</strong>
+    <span class="rate-value normal">127.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPHO MATSABA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5096 / 4000</strong>
+    <span class="rate-value normal">127.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MPHO MATSABA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5096 / 4000</strong>
+    <span class="rate-value normal">127.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALIRA MARUMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1431 / 1107</strong>
+    <span class="rate-value normal">129.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MATSELISO MOKHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3200 / 2400</strong>
+    <span class="rate-value normal">133.3%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PULENG MOLEKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1400 / 1028</strong>
+    <span class="rate-value normal">136.2%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKUBUNG JEKE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5512 / 4000</strong>
+    <span class="rate-value normal">137.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABAKUBUNG JEKE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5512 / 4000</strong>
+    <span class="rate-value normal">137.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTSELISENG SELLO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5512 / 4000</strong>
+    <span class="rate-value normal">137.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTSELISENG SELLO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">配色 ASSORTMENT</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>5512 / 4000</strong>
+    <span class="rate-value normal">137.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALEFA MOKETE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3150 / 2285</strong>
+    <span class="rate-value normal">137.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MALEFA MOKETE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3150 / 2285</strong>
+    <span class="rate-value normal">137.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">SERITI NKHETSE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3150 / 2285</strong>
+    <span class="rate-value normal">137.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">SERITI NKHETSE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3150 / 2285</strong>
+    <span class="rate-value normal">137.9%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MARELEBOHILE MOLIBELI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2307 / 1600</strong>
+    <span class="rate-value normal">144.2%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MARELEBOHILE MOLIBELI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2307 / 1600</strong>
+    <span class="rate-value normal">144.2%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTHATISI JAASE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2380 / 1600</strong>
+    <span class="rate-value normal">148.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PUSELETSO KOOKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2400</strong>
+    <span class="rate-value normal">150.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RETSELISITSOE MOSEME</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2400</strong>
+    <span class="rate-value normal">150.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">SEITHATI MAAPESA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">打吊牌 HANG TAG</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2400</strong>
+    <span class="rate-value normal">150.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BOITUMELO LETSIE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2230 / 1454</strong>
+    <span class="rate-value normal">153.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BOITUMELO LETSIE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2230 / 1454</strong>
+    <span class="rate-value normal">153.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTEBOHELENG CHEKA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2460 / 1600</strong>
+    <span class="rate-value normal">153.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTEBOHELENG CHEKA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2460 / 1600</strong>
+    <span class="rate-value normal">153.8%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOTSELISI MOKHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2285</strong>
+    <span class="rate-value normal">157.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOTSELISI MOKHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2285</strong>
+    <span class="rate-value normal">157.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TSEPANG MOSAMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2285</strong>
+    <span class="rate-value normal">157.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">TSEPANG MOSAMO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 SIZE STICKER</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 2285</strong>
+    <span class="rate-value normal">157.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">PULENG MOLEKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1760 / 1107</strong>
+    <span class="rate-value normal">159.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KANANELO SEKHONYANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2586 / 1600</strong>
+    <span class="rate-value normal">161.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KANANELO SEKHONYANA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2586 / 1600</strong>
+    <span class="rate-value normal">161.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIKETSO  LEQHEKA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1107</strong>
+    <span class="rate-value normal">162.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAJOELE THARI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1107</strong>
+    <span class="rate-value normal">162.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMONYAKE  THAMAE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1107</strong>
+    <span class="rate-value normal">162.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOTSELISI  MAKHABA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1107</strong>
+    <span class="rate-value normal">162.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">REFILOE MABULA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1107</strong>
+    <span class="rate-value normal">162.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">NTHATISI JAASE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">貼尺貼 STICKERS</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3000 / 1800</strong>
+    <span class="rate-value normal">166.7%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHAHLISO SEFAKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAKHAHLISO SEFAKO</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAPALO CHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAPALO CHELE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RELEBOHILE MATLEJANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">RELEBOHILE MATLEJANE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2430 / 1454</strong>
+    <span class="rate-value normal">167.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">LIKETSO  LEQHEKA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1028</strong>
+    <span class="rate-value normal">175.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAMONYAKE  THAMAE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1028</strong>
+    <span class="rate-value normal">175.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MOTSELISI  MAKHABA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1028</strong>
+    <span class="rate-value normal">175.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">REFILOE MABULA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1800 / 1028</strong>
+    <span class="rate-value normal">175.1%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MAJOELE THARI</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">折疊 FOLDING</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">上衣包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>1805 / 1028</strong>
+    <span class="rate-value normal">175.6%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABOKANG NTJE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2880 / 1600</strong>
+    <span class="rate-value normal">180.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">MABOKANG NTJE</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>2880 / 1600</strong>
+    <span class="rate-value normal">180.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KHAUHELO MATIA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3111 / 1600</strong>
+    <span class="rate-value normal">194.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">KHAUHELO MATIA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3111 / 1600</strong>
+    <span class="rate-value normal">194.4%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BONANG KUTUMELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 1600</strong>
+    <span class="rate-value normal">225.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li>
+<li class="employee-item normal">
+  <div class="employee-col employee-person">
+    <div class="col-label">員工姓名 / 工號ID</div>
+    <div class="employee-name">BONANG KUTUMELA</div>
+    <div class="employee-id">(未填)</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">負責工序</div>
+    <div class="cell-text">腰繩綁蝴蝶結 FASTENING DREW CORD</div>
+  </div>
+  <div class="employee-col">
+    <div class="col-label">產線</div>
+    <div class="cell-text">褲子包裝線</div>
+  </div>
+  <div class="employee-col employee-score">
+    <div class="col-label">產能</div>
+    <strong>3600 / 1600</strong>
+    <span class="rate-value normal">225.0%</span>
+    <span class='condition normal'>正常</span>
+  </div>
+  <div class="employee-col employee-eval">
+    <div class="col-label">評估</div>
+    <div class="cell-text">目前個人產能在可接受範圍，若此人所在工序仍落後，應優先檢查整體工序配置。</div>
+  </div>
+</li></ol>
+  </details>
+</main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>產能巡查系統</title>
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #65758b;
+      --line: #d9dee7;
+      --page: #f4f6f8;
+      --panel: #ffffff;
+      --blue: #2457a6;
+      --green: #1f7a4d;
+      --red: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      background: var(--page);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .hero {
+      background: #1f2933;
+      color: white;
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      letter-spacing: 0;
+    }
+    .hero p {
+      margin: 0;
+      color: #d7dee8;
+      font-size: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 8px solid var(--blue);
+      border-radius: 8px;
+      padding: 18px;
+      text-decoration: none;
+      color: var(--ink);
+      min-height: 150px;
+    }
+    .card:hover {
+      box-shadow: 0 12px 28px rgba(15, 23, 42, .12);
+      transform: translateY(-1px);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .card.primary { border-left-color: var(--red); }
+    .card.people { border-left-color: var(--green); }
+    .note {
+      margin-top: 18px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>產能巡查系統</h1>
+      <p>主管用的產線、工序、人員產能警示與趨勢模擬網站。</p>
+    </section>
+
+    <section class="grid">
+      <a class="card primary" href="./reports/產能警示報告.html">
+        <h2>主管巡查主報告</h2>
+        <p>先選日期，再查看急迫/觀察問題、製程分類、人員問題與當日摘要。</p>
+      </a>
+      <a class="card people" href="./reports/生產人員產能報告.html">
+        <h2>員工產能報告</h2>
+        <p>依員工列出工號、負責工序、產線、實際/預估產量與系統評估。</p>
+      </a>
+      <a class="card" href="./reports/每日產能趨勢模擬報告.html">
+        <h2>每日趨勢模擬報告</h2>
+        <p>模擬 7 天資料，觀察產線/工序與員工產能是否連續偏低。</p>
+      </a>
+    </section>
+
+    <section class="note">
+      此版本為原型網站。正式版可再加入登入、每日 Excel 上傳、歷史資料庫與日期查詢。
+    </section>
+  </main>
+</body>
+</html>
