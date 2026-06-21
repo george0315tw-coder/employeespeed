@@ -64,6 +64,21 @@ try {
   Write-Host "分支 $Branch 尚未有 commit，會建立初始 commit。"
 }
 
+if (-not $baseCommitSha) {
+  Write-Host "初始化空白 repository..."
+  $initContent = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("Initialized for production alert dashboard upload.`n"))
+  Invoke-GitHubApi "PUT" "/repos/$Owner/$Repo/contents/.codex-init" @{
+    message = "Initialize repository"
+    content = $initContent
+    branch = $Branch
+  } | Out-Null
+
+  $ref = Invoke-GitHubApi "GET" "/repos/$Owner/$Repo/git/ref/heads/$Branch"
+  $baseCommitSha = $ref.object.sha
+  $baseCommit = Invoke-GitHubApi "GET" "/repos/$Owner/$Repo/git/commits/$baseCommitSha"
+  $baseTreeSha = $baseCommit.tree.sha
+}
+
 $files = @(
   Get-ChildItem -LiteralPath $resolvedSource -File -Recurse |
     Where-Object { $_.FullName -notmatch "\\.git\\" }
@@ -96,6 +111,12 @@ foreach ($file in $files) {
 $treeBody = @{ tree = $treeItems.ToArray() }
 if ($baseTreeSha) {
   $treeBody.base_tree = $baseTreeSha
+  $treeItems.Add([pscustomobject]@{
+    path = ".codex-init"
+    mode = "100644"
+    type = "blob"
+    sha = $null
+  }) | Out-Null
 }
 
 Write-Host "建立 tree..."
